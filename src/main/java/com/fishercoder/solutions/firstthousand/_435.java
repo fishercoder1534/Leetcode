@@ -1,6 +1,7 @@
 package com.fishercoder.solutions.firstthousand;
 
 import java.util.Arrays;
+import java.util.Comparator;
 
 public class _435 {
 
@@ -15,7 +16,7 @@ public class _435 {
          * In my words: if the earliest finished interval is not included, it's more likely that others (with later finish time) will overlap with others.
          */
         public int eraseOverlapIntervals(int[][] intervals) {
-            Arrays.sort(intervals, (a, b) -> a[1] - b[1]);
+            Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
             int erasures = 0;
             int end = intervals[0][1];
             for (int i = 1; i < intervals.length; i++) {
@@ -38,12 +39,7 @@ public class _435 {
          * CLRS (Introduction to Algorithms) Theorem 16.1 proves that picking the activity with the earliest finish time is always part of an optimal solution (known as the greedy-choice property for the Activity Selection Problem).
          */
         public int eraseOverlapIntervals(int[][] intervals) {
-            Arrays.sort(intervals, (a, b) -> {
-                if (a[0] != b[0]) {
-                    return a[0] - b[0];
-                }
-                return a[1] - b[1];
-            });
+            Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
             int erasures = 0;
             int end = intervals[0][1];
             for (int i = 1; i < intervals.length; i++) {
