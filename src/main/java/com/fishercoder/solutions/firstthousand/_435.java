@@ -1,7 +1,6 @@
 package com.fishercoder.solutions.firstthousand;
 
 import java.util.Arrays;
-import java.util.Comparator;
 
 public class _435 {
 
