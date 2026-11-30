@@ -11,12 +11,14 @@ public class _452Test {
     private _452.Solution1 solution1;
     private _452.Solution2 solution2;
     private _452.Solution3 solution3;
+    private _452.Solution4 solution4;
 
     @BeforeEach
     public void setup() {
         solution1 = new _452.Solution1();
         solution2 = new _452.Solution2();
         solution3 = new _452.Solution3();
+        solution4 = new _452.Solution4();
     }
 
     @Test
@@ -27,6 +29,7 @@ public class _452Test {
         assertEquals(2, solution1.findMinArrowShots(points));
         assertEquals(2, solution2.findMinArrowShots(points));
         assertEquals(2, solution3.findMinArrowShots(points));
+        assertEquals(2, solution4.findMinArrowShots(points));
     }
 
     @Test

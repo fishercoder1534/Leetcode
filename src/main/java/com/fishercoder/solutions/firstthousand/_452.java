@@ -1,6 +1,7 @@
 package com.fishercoder.solutions.firstthousand;
 
 import java.util.Arrays;
+import java.util.Comparator;
 
 public class _452 {
 
@@ -57,6 +58,29 @@ public class _452 {
     }
 
     public static class Solution3 {
+        /**
+         * I've come up with this solution completely on my own again on 11/30/2026
+         */
+
+        public int findMinArrowShots(int[][] points) {
+            Arrays.sort(points, Comparator.comparingInt(o -> o[1]));
+            int arrowShots = 1;
+            int end = points[0][1];
+            for (int i = 1; i < points.length; i++) {
+                int currentStart = points[i][0];
+                int currentEnd = points[i][1];
+                if (currentStart <= end) {
+                    continue;
+                } else {
+                    end = currentEnd;
+                    arrowShots++;
+                }
+            }
+            return arrowShots;
+        }
+    }
+
+    public static class Solution4 {
         /*
          * Another approach of mine: completely original.
          * 1. Sort the points by start first, if tie, sort by end, both ascendingly.
