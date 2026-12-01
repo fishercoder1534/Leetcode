@@ -1,6 +1,6 @@
 # 17. Dynamic Programming - 1D
 
-This repository section serves as a centralized reference for **1D Dynamic Programming (DP)** paradigms, specifically focusing on structural variations like **Bottom-Up Tabulation (Iterative)**, **Top-Down Memoization (Recursive)**, and **State/Space Optimization** techniques.
+This repository section serves as a centralized reference for **1D Dynamic Programming (DP)** paradigms, specifically focusing on structural variations like **Bottom-Up Tabulation (Iterative)**, **Top-Down Memoization (Recursive)**, **State/Space Optimization** techniques, and common recurrence patterns like **Non-Adjacent Selection**.
 
 ---
 
@@ -126,10 +126,44 @@ public int solveSpaceOptimized(int[] input) {
 
 ---
 
+## Core Paradigm: Non-Adjacent Selection ("Pick or Skip")
+
+### Core Mechanics
+* **Problem Archetype**: Maximize or minimize an aggregate score across a linear sequence where selecting an element (`i`) imposes a cooldown or forbids selecting its immediate neighbor (`i - 1`).
+* **State Definition**: `dp[i]` represents the optimal valid score obtainable from the prefix subarray `0...i` (note that `dp[i]` does **not** force element `i` to be chosen).
+* **Recurrence Relation**: At every step `i`, evaluate two mutually exclusive choices:
+    1. **Pick `i`**: Gain `nums[i]` plus the best valid result ending at `i - 2` (`prev1 + nums[i]`).
+    2. **Skip `i`**: Carry forward the best valid result ending at `i - 1` (`prev2`).
+       $$\text{dp}[i] = \max(\text{dp}[i - 2] + \text{nums}[i],\; \text{dp}[i - 1])$$
+* **Complexity**: $O(N)$ Time | $O(1)$ Auxiliary Space using two rolling state variables (`prev1` for `i - 2`, `prev2` for `i - 1`) seeded from the base cases.
+
+### Implementation Blueprint (LeetCode 198: House Robber)
+
+```java
+public int rob(int[] nums) {
+    if (nums == null || nums.length == 0) {
+        return 0;
+    }
+    if (nums.length == 1) {
+        return nums[0];
+    }
+    int prev1 = nums[0];
+    int prev2 = Math.max(nums[0], nums[1]);
+    for (int i = 2; i < nums.length; i++) {
+        int curr = Math.max(prev1 + nums[i], prev2);
+        prev1 = prev2;
+        prev2 = curr;
+    }
+    return Math.max(prev1, prev2);
+}
+```
+
+---
+
 ## Canonical 1D LeetCode Mappings
 
-1. [LeetCode 70: Climbing Stairs](https://leetcode.com/problems/climbing-stairs/)
-2. [LeetCode 746: Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/)
-3. [LeetCode 198: House Robber](https://leetcode.com/problems/house-robber/)
-4. [LeetCode 1137: N-th Tribonacci Number](https://leetcode.com/problems/n-th-tribonacci-number/)
-5. [LeetCode 790: Domino and Tromino Tiling](https://leetcode.com/problems/domino-and-tromino-tiling/)
+1. [LeetCode 70: Climbing Stairs](https://leetcode.com)
+2. [LeetCode 746: Min Cost Climbing Stairs](https://leetcode.com)
+3. [LeetCode 198: House Robber](https://leetcode.com)
+4. [LeetCode 1137: N-th Tribonacci Number](https://leetcode.com)
+5. [LeetCode 790: Domino and Tromino Tiling](https://leetcode.com)
