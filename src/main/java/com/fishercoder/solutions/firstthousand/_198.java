@@ -41,8 +41,7 @@ public class _198 {
             if (this.memo[start] != -1) {
                 return this.memo[start];
             }
-            this.memo[start] =
-                    Math.max(robFrom(start + 1, nums), robFrom(start + 2, nums) + nums[start]);
+            this.memo[start] = Math.max(robFrom(start + 1, nums), robFrom(start + 2, nums) + nums[start]);
             return this.memo[start];
         }
     }
