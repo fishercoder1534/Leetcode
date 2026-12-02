@@ -158,6 +158,53 @@ public int rob(int[] nums) {
 }
 ```
 
+## Core Paradigm: Combinatorial Counting & State-Transition Tiling
+
+### Core Mechanics
+* **Problem Archetype**: Count the total number of distinct ways ($\sum$) to construct or tile a sequence of length `n` using fixed-size blocks or valid state transitions, typically under a large prime modulo (`1_000_000_007`).
+* **Boundary-State Decomposition**: When pieces interlock across step boundaries, decompose index `i` into distinct frontier profiles (e.g., `full[i]` where the boundary is flush, and `partial[i]` where one cell protrudes by 1 unit).
+* **Recurrence Compression**: Coupled state equations can often be algebraically reduced into a single higher-order 1D linear recurrence:
+  $$\text{dp}[i] = 2 \cdot \text{dp}[i - 1] + \text{dp}[i - 3]$$
+    * $2 \cdot \text{dp}[i - 1]$: Extensions from flush boundaries (`i - 1`) via a vertical tile or paired symmetric trominoes.
+    * $+\;\text{dp}[i - 3]$: Interlocking asymmetric configurations spanning 3 units that cannot be split at `i - 1` or `i - 2`.
+
+<details>
+<summary><b>Algebraic Derivation: Collapsing <code>full[i]</code> & <code>partial[i]</code></b></summary>
+
+1. **Coupled System** (combining symmetric top/bottom overhangs into `partial[i]`):
+    * $\text{full}[i] = \text{full}[i - 1] + \text{full}[i - 2] + 2 \cdot \text{partial}[i - 1]$
+    * $\text{partial}[i] = \text{full}[i - 2] + \text{partial}[i - 1] \implies \text{partial}[i - 1] - \text{partial}[i - 2] = \text{full}[i - 3]$
+2. **Subtract $\text{full}[i - 1]$ from $\text{full}[i]$**:
+   $$\text{full}[i] - \text{full}[i - 1] = \text{full}[i - 1] - \text{full}[i - 3] + 2(\text{partial}[i - 1] - \text{partial}[i - 2])$$
+3. **Substitute $\text{partial}[i - 1] - \text{partial}[i - 2] = \text{full}[i - 3]$**:
+   $$\text{full}[i] - \text{full}[i - 1] = \text{full}[i - 1] - \text{full}[i - 3] + 2 \cdot \text{full}[i - 3]$$
+   $$\text{dp}[i] = 2 \cdot \text{dp}[i - 1] + \text{dp}[i - 3]$$
+</details>
+
+* **Overflow & Space Optimization**: Use `long` for intermediate multiplications and additions before applying `% mod` to prevent integer overflow.
+
+### Implementation Blueprint (LeetCode 790: Domino and Tromino Tiling)
+
+```java
+public int numTilings(int n) {
+    final int mod = 1_000_000_007;
+    if (n <= 2) {
+        return n;
+    }
+    long[] dp = new long[n + 1];
+    dp[0] = 1;
+    dp[1] = 1;
+    dp[2] = 2;
+    for (int i = 3; i <= n; i++) {
+        dp[i] = (dp[i - 1] * 2 + dp[i - 3]) % mod;
+    }
+    return (int) dp[n];
+}
+```
+
+> **Note:** Since `dp[i]` only depends on `dp[i - 1]` and `dp[i - 3]`, this can be further optimized from $O(N)$ space down to $O(1)$ space by replacing the `dp` array with three rolling variables.
+
+
 ---
 
 ## Canonical 1D LeetCode Mappings
