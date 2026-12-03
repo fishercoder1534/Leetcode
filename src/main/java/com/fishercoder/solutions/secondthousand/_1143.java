@@ -2,7 +2,7 @@ package com.fishercoder.solutions.secondthousand;
 
 public class _1143 {
     public static class Solution1 {
-        /*
+        /**
          * credit: https://leetcode.com/problems/longest-common-subsequence/solution/
          * <p>
          * Recall that there are two different techniques we can use to implement a dynamic programming solution; memoization and tabulation.
@@ -42,6 +42,29 @@ public class _1143 {
             }
             dp[i][j] = Math.max(option1, option2);
             return dp[i][j];
+        }
+    }
+
+    public static class Solution2 {
+        /**
+         * There's a classic template to solve this classic LCS (Longest Common Subsequence) problem:
+         * dp[i][j] represents the length of the longest common subsequence between the first i characters of text1 and the first j characters of text2.
+         */
+
+        public int longestCommonSubsequence(String text1, String text2) {
+            int m = text1.length();
+            int n = text2.length();
+            int[][] dp = new int[m + 1][n + 1];
+            for (int i = 1; i <= m; i++) {
+                for (int j = 1; j <= n; j++) {
+                    if (text1.charAt(i - 1) == text2.charAt(j - 1)) {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+            }
+            return dp[m][n];
         }
     }
 }
