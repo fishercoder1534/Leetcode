@@ -51,6 +51,24 @@ public class _1143 {
          * dp[i][j] represents the length of the longest common subsequence between the first i characters of text1 and the first j characters of text2.
          */
 
+        /**
+         * How to read the indices:
+         * Because the array is sized [m + 1][n + 1], i and j represent prefix lengths (1-indexed),
+         * not string indices (0-indexed):
+         * - dp[0][j] and dp[i][0]: Base cases where one prefix is empty (length 0), so the
+         * common subsequence length is 0.
+         * - dp[i][j]: Compares text1.substring(0, i) and text2.substring(0, j).
+         * - text1.charAt(i - 1) and text2.charAt(j - 1): The last characters of those two prefixes.
+         * - dp[m][n]: The final answer covering the full lengths of both strings (m and n).
+         * <p>
+         * How the transitions work:
+         * - Characters match (text1.charAt(i - 1) == text2.charAt(j - 1)): Both characters extend
+         * the best common subsequence found before them (dp[i - 1][j - 1] + 1).
+         * - Characters don't match: You take the longer result from dropping the last character
+         * of either text1 (dp[i - 1][j]) or text2 (dp[i][j - 1]).
+         */
+
+
         public int longestCommonSubsequence(String text1, String text2) {
             int m = text1.length();
             int n = text2.length();
