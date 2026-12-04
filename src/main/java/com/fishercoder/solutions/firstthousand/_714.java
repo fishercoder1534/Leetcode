@@ -18,21 +18,43 @@ public class _714 {
 
             //base cases on day 0
             dp[0][0] = 0; // do nothing on day 0
-            dp[0][1] = -prices[0]; // buy the stock on day 0
+            dp[0][1] = -prices[0]; // buy the stock on day 0, and we don't pay the fee at purchase time, so we'll make it consistent to pay the fee at sale time
 
             for (int i = 1; i < n; i++) {
-                //either stay put without holding the stock or sold the stock held from yesterday
-                dp[i][0] = Math.max(dp[i - 1][0], prices[i] + dp[i - 1][1] - fee);//you pay the fee at the sale
+                //not holding the stock at the end of day i via: either stay put without holding the stock or sold the stock held from yesterday
+                dp[i][0] = Math.max(dp[i - 1][0], prices[i] + dp[i - 1][1] - fee);//you pay the fee at the sale time
 
-                //either stay put holding the stock from yesterday or buy the stock today using yesterday cash
+                //holding the stock at the end of day i via: either stay put holding the stock from yesterday or buy the stock today using yesterday cash
                 dp[i][1] = Math.max(dp[i - 1][1], dp[i - 1][0] - prices[i]);
             }
             return dp[n - 1][0];
         }
-
     }
 
     public static class Solution2 {
+        /**
+         * Credit: Gemini
+         */
+
+        public int maxProfit(int[] prices, int fee) {
+            int n = prices.length;
+            int[][] dp = new int[n][2];
+            //dp[i][0] means the max profit at the end of day i when NOT holding the stock
+            //dp[i][1] means the max profit at the end of day i when holding the stock
+            dp[0][0] = 0;
+            dp[0][1] = -prices[0] - fee; // we pay the fee at purchase time
+            for (int i = 1; i < n; i++) {
+                //not holding the stock at the end of day i via: either stay put by not holding the stock from yesterday, or sell the stock held from yesterday
+                dp[i][0] = Math.max(dp[i - 1][0], dp[i - 1][1] + prices[i]);
+
+                //holding the stock at the end of day i via: either purchase the stock today using cash from up to yesterday, or hold the stock helo from yesterday
+                dp[i][1] = Math.max(dp[i - 1][0] - fee - prices[i], dp[i - 1][1]);//so we'll continue to pay the fee at purchase time
+            }
+            return dp[n - 1][0];
+        }
+    }
+
+    public static class Solution3 {
         /**
          * Credit: Gemini
          */
@@ -70,7 +92,7 @@ public class _714 {
 
     }
 
-    public static class Solution3 {
+    public static class Solution4 {
         /*
          * O(n) time
          * O(n) space
@@ -92,7 +114,7 @@ public class _714 {
         }
     }
 
-    public static class Solution4 {
+    public static class Solution5 {
         /*
          * O(n) time
          * O(1) space
