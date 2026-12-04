@@ -1,7 +1,76 @@
 package com.fishercoder.solutions.firstthousand;
 
 public class _714 {
+    /**
+     * The transaction fee is only charged once for each stock purchase and sale.
+     * This means, you pay the fee only once for the purchase and for the sale.
+     */
     public static class Solution1 {
+        /**
+         * Credit: Gemini
+         */
+
+        public int maxProfit(int[] prices, int fee) {
+            int n = prices.length;
+            //dp[i][0] means the max profit at the end of day i when NOT holding the stock
+            //dp[i][1] means the max profit at the end of day i when holding the stock
+            int[][] dp = new int[n][2];
+
+            //base cases on day 0
+            dp[0][0] = 0; // do nothing on day 0
+            dp[0][1] = -prices[0]; // buy the stock on day 0
+
+            for (int i = 1; i < n; i++) {
+                //either stay put without holding the stock or sold the stock held from yesterday
+                dp[i][0] = Math.max(dp[i - 1][0], prices[i] + dp[i - 1][1] - fee);//you pay the fee at the sale
+
+                //either stay put holding the stock from yesterday or buy the stock today using yesterday cash
+                dp[i][1] = Math.max(dp[i - 1][1], dp[i - 1][0] - prices[i]);
+            }
+            return dp[n - 1][0];
+        }
+
+    }
+
+    public static class Solution2 {
+        /**
+         * Credit: Gemini
+         */
+        public int maxProfit(int[] prices, int fee) {
+            Integer[][] memo = new Integer[prices.length][2];
+            //memo[i][0] means the max profit from day i if not holding stock
+            //memo[i][1] means the max profit from day i if holding stock
+            return dfs(memo, prices, fee, 0, 0);
+        }
+
+        private int dfs(Integer[][] memo, int[] prices, int fee, int i, int holding) {
+            //base case: past the last day
+            if (i == prices.length) {
+                return 0;
+            }
+
+            //return cached result if already computed
+            if (memo[i][holding] != null) {
+                return memo[i][holding];
+            }
+
+            //option 1: do nothing
+            int doNothing = dfs(memo, prices, fee, i + 1, holding);
+
+            //option 2: transact: buy (if holding == 0) or sell (if holding == 1)
+            Integer transact;
+            if (holding == 0) {
+                transact = -prices[i] + dfs(memo, prices, fee, i + 1, 1);
+            } else {
+                transact = prices[i] - fee + dfs(memo, prices, fee, i + 1, 0);
+            }
+            memo[i][holding] = Math.max(doNothing, transact);
+            return memo[i][holding];
+        }
+
+    }
+
+    public static class Solution3 {
         /*
          * O(n) time
          * O(n) space
@@ -23,7 +92,7 @@ public class _714 {
         }
     }
 
-    public static class Solution2 {
+    public static class Solution4 {
         /*
          * O(n) time
          * O(1) space
