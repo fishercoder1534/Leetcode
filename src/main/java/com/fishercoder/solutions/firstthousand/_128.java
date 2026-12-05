@@ -41,21 +41,20 @@ public class _128 {
             }
 
             public void union(int i, int j) {
-                int x = find(ids, i);
-                int y = find(ids, j);
+                int x = find(i);
+                int y = find(j);
                 ids[x] = y;
             }
 
-            public int find(int[] ids, int i) {
-                while (i != ids[i]) {
-                    ids[i] = ids[ids[i]];
-                    i = ids[i];
+            public int find(int i) {
+                if (ids[i] != i) {
+                    ids[i] = find(ids[i]);
                 }
-                return i;
+                return ids[i];
             }
 
             public boolean connected(int i, int j) {
-                return find(ids, i) == find(ids, j);
+                return find(i) == find(j);
             }
 
             public int maxUnion() {
@@ -63,8 +62,8 @@ public class _128 {
                 int max = 0;
                 int[] count = new int[ids.length];
                 for (int i = 0; i < ids.length; i++) {
-                    count[find(ids, i)]++;
-                    max = max < count[find(ids, i)] ? count[find(ids, i)] : max;
+                    count[find(i)]++;
+                    max = max < count[find(i)] ? count[find(i)] : max;
                 }
                 return max;
             }
