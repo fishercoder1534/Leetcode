@@ -205,4 +205,71 @@ public class _399 {
         }
     }
 
+    public static class Solution4 {
+        /**
+         * BFS, authored by Gemini
+         */
+        private static class NodeWeight {
+            String node;
+            double weight;
+
+            NodeWeight(String node, double weight) {
+                this.node = node;
+                this.weight = weight;
+            }
+        }
+
+        public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {
+            Map<String, Map<String, Double>> graph = new HashMap<>();
+            for (int i = 0; i < equations.size(); i++) {
+                String u = equations.get(i).get(0);
+                String v = equations.get(i).get(1);
+                double val = values[i];
+
+                graph.computeIfAbsent(u, k -> new HashMap<>()).put(v, val);
+                graph.computeIfAbsent(v, k -> new HashMap<>()).put(u, 1.0 / val);
+            }
+
+            double[] ans = new double[queries.size()];
+            for (int i = 0; i < queries.size(); i++) {
+                ans[i] = bfs(queries.get(i).get(0), queries.get(i).get(1), graph);
+            }
+
+            return ans;
+        }
+
+        private double bfs(String start, String target, Map<String, Map<String, Double>> graph) {
+            if (!graph.containsKey(start) || !graph.containsKey(target)) {
+                return -1.0;
+            }
+            if (start.equals(target)) {
+                return 1.0;
+            }
+
+            Queue<NodeWeight> queue = new ArrayDeque<>();
+            Set<String> visited = new HashSet<>();
+
+            queue.offer(new NodeWeight(start, 1.0));
+            visited.add(start);
+
+            while (!queue.isEmpty()) {
+                NodeWeight curr = queue.poll();
+                if (curr.node.equals(target)) {
+                    return curr.weight;
+                }
+
+                for (Map.Entry<String, Double> neighbor : graph.get(curr.node).entrySet()) {
+                    String nextNode = neighbor.getKey();
+                    if (!visited.contains(nextNode)) {
+                        visited.add(nextNode);
+                        queue.offer(new NodeWeight(nextNode, curr.weight * neighbor.getValue()));
+                    }
+                }
+            }
+
+            return -1.0;
+        }
+    }
+
+
 }
