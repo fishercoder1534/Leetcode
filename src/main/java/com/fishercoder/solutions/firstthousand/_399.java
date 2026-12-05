@@ -1,8 +1,6 @@
 package com.fishercoder.solutions.firstthousand;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class _399 {
 
@@ -155,4 +153,56 @@ public class _399 {
             }
         }
     }
+
+    public static class Solution3 {
+        /**
+         * DFS, authored by Gemini
+         */
+        public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {
+            // 1. Build adjacency list: node -> (neighbor -> weight)
+            Map<String, Map<String, Double>> graph = new HashMap<>();
+            for (int i = 0; i < equations.size(); i++) {
+                String u = equations.get(i).get(0);
+                String v = equations.get(i).get(1);
+                double val = values[i];
+
+                graph.computeIfAbsent(u, k -> new HashMap<>()).put(v, val);
+                graph.computeIfAbsent(v, k -> new HashMap<>()).put(u, 1.0 / val);
+            }
+
+            // 2. Evaluate each query via DFS
+            double[] ans = new double[queries.size()];
+            for (int i = 0; i < queries.size(); i++) {
+                String start = queries.get(i).get(0);
+                String end = queries.get(i).get(1);
+                ans[i] = dfs(start, end, 1.0, graph, new HashSet<>());
+            }
+
+            return ans;
+        }
+
+        private double dfs(String curr, String target, double accProduct,
+                           Map<String, Map<String, Double>> graph, Set<String> visited) {
+            if (!graph.containsKey(curr) || !graph.containsKey(target)) {
+                return -1.0;
+            }
+            if (curr.equals(target)) {
+                return accProduct;
+            }
+
+            visited.add(curr);
+            for (Map.Entry<String, Double> neighbor : graph.get(curr).entrySet()) {
+                String nextNode = neighbor.getKey();
+                if (!visited.contains(nextNode)) {
+                    double res = dfs(nextNode, target, accProduct * neighbor.getValue(), graph, visited);
+                    if (res != -1.0) {
+                        return res;
+                    }
+                }
+            }
+
+            return -1.0;
+        }
+    }
+
 }
