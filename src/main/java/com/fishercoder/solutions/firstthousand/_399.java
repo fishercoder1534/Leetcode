@@ -69,4 +69,90 @@ public class _399 {
             return findRoot(originalX, root.get(X), r * rate.get(X));
         }
     }
+
+    public static class Solution2 {
+        /**
+         * I had the idea of using UnionFind, almost 10 years later....:)
+         * Gemini helped me complete this algorithm.
+         *
+         */
+        public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {
+            UnionFind uf = new UnionFind();
+
+            // 1. Build the Union-Find structure from the given equations
+            for (int i = 0; i < equations.size(); i++) {
+                String numerator = equations.get(i).get(0);
+                String denominator = equations.get(i).get(1);
+                uf.union(numerator, denominator, values[i]);
+            }
+
+            // 2. Evaluate each query
+            double[] ans = new double[queries.size()];
+            for (int i = 0; i < queries.size(); i++) {
+                String numerator = queries.get(i).get(0);
+                String denominator = queries.get(i).get(1);
+                ans[i] = uf.query(numerator, denominator);
+            }
+
+            return ans;
+        }
+
+        private static class UnionFind {
+            // Maps variable -> parent variable
+            private final Map<String, String> parent = new HashMap<>();
+            // Maps variable -> ratio (variable / parent)
+            private final Map<String, Double> weight = new HashMap<>();
+
+            private void add(String x) {
+                if (!parent.containsKey(x)) {
+                    parent.put(x, x);
+                    weight.put(x, 1.0);
+                }
+            }
+
+            // Finds the root representative and compresses the path while updating weights
+            public String find(String x) {
+                String p = parent.get(x);
+                if (!p.equals(x)) {
+                    String root = find(p);
+                    parent.put(x, root);
+                    // x / root = (x / p) * (p / root)
+                    weight.put(x, weight.get(x) * weight.get(p));
+                }
+                return parent.get(x);
+            }
+
+            // Merges sets given x / y = value
+            public void union(String x, String y, double value) {
+                add(x);
+                add(y);
+
+                String rootX = find(x);
+                String rootY = find(y);
+
+                if (!rootX.equals(rootY)) {
+                    parent.put(rootX, rootY);
+                    // rootX / rootY = (y / rootY) * (x / y) / (x / rootX)
+                    weight.put(rootX, weight.get(y) * value / weight.get(x));
+                }
+            }
+
+            // Returns x / y if connected, otherwise -1.0
+            public double query(String x, String y) {
+                if (!parent.containsKey(x) || !parent.containsKey(y)) {
+                    return -1.0;
+                }
+
+                String rootX = find(x);
+                String rootY = find(y);
+
+                if (!rootX.equals(rootY)) {
+                    return -1.0;
+                }
+
+                // (x / root) / (y / root) = x / y
+                return weight.get(x) / weight.get(y);
+            }
+        }
+    }
 }
