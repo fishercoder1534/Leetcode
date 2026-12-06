@@ -23,9 +23,20 @@ Character manipulation leverages the underlying numeric ASCII values of characte
 
 #### Fundamental Mechanics
 - **ASCII Extraction (`c - 'a'`):** Subtracting the base character (e.g., `'a'` or `'A'`) from a given lowercase or uppercase letter maps it directly to a `0`-indexed integer array sequence (`0` for `'a'`, `1` for `'b'`, etc.).
+  - *Example:* `'d' - 'a'` $\rightarrow$ `100 - 97 = 3` (maps `'d'` to `freq[3]`); `'C' - 'A'` $\rightarrow$ `67 - 65 = 2`.
 - **Digit Conversion (`c - '0'`):** Converts numeric characters `'0'–'9'` into their integer values `0–9`.
-- **Modular Shifting (`(index + rotation) % 26`):** Guarantees that structural boundaries wrap around seamlessly when a displacement factor exceeds the length of the alphabet sequence (or modulo `10` for digits).
+  - *Example:* `'7' - '0'` $\rightarrow$ `55 - 48 = 7` (usable directly in arithmetic like `num = num * 10 + (c - '0')`).
+- **Modular Shifting:** Guarantees that structural boundaries wrap around seamlessly when a displacement factor exceeds the length of the alphabet sequence (or modulo `10` for digits):
+  - **Forward Shift (`(index + rotation) % 26`):**
+    - *Example:* Shifting `'y'` (`index = 24`) forward by `rotation = 4` $\rightarrow$ `(24 + 4) % 26 = 28 % 26 = 2` (`'c'`).
+  - **Backward / Signed Shift (`((index - rotation) % 26 + 26) % 26`):** Adding `26` before the final `% 26` normalizes negative remainders in Java (where `-1 % 26 == -1`) into the `[0, 25]` range.
+    - *Example:* Shifting `'a'` (`index = 0`) backward by `rotation = 27` $\rightarrow$ `((0 - 27) % 26 + 26) % 26 = (-1 + 26) % 26 = 25` (`'z'`).
+  - **Digit Shift (`(digit + rotation) % 10`):**
+    - *Example:* Shifting `'8'` (`digit = 8`) forward by `3` $\rightarrow$ `(8 + 3) % 10 = 1` (`'1'`); backward by `9` $\rightarrow$ `((8 - 9) % 10 + 10) % 10 = 9` (`'9'`).
 - **Re-characterization (`+ 'a'`):** Adding the numeric offset back to the base character shifts the local integer code safely into its standardized ASCII placement prior to character instantiation.
+  - *Example:* `(char) (25 + 'a')` $\rightarrow$ `(char) (25 + 97) = (char) 122` $\rightarrow$ `'z'`; `(char) (7 + '0')` $\rightarrow$ `'7'`.
+
+
 
 #### Technical Implementations
 
