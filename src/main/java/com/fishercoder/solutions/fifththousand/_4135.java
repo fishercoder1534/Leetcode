@@ -40,21 +40,21 @@ public class _4135 {
                 int size = queue.size();
                 for (int s = 0; s < size; s++) {
                     int[] curr = queue.poll();
-                    int r = curr[0];
-                    int c = curr[1];
+                    int row = curr[0];
+                    int col = curr[1];
 
-                    if (r == target[0] && c == target[1]) {
+                    if (row == target[0] && col == target[1]) {
                         return steps;
                     }
 
-                    int cellMask = grid[r][c];
+                    int cellMask = grid[row][col];
                     for (int d = 0; d < 4; d++) {
                         if ((cellMask & masks[d]) != 0) {
-                            int nr = r + directions[d];
-                            int nc = c + directions[d + 1];
-                            if (nr >= 0 && nr < m && nc >= 0 && nc < n && !visited[nr][nc]) {
-                                visited[nr][nc] = true;
-                                queue.offer(new int[]{nr, nc});
+                            int nextRow = row + directions[d];
+                            int nextCol = col + directions[d + 1];
+                            if (nextRow >= 0 && nextRow < m && nextCol >= 0 && nextCol < n && !visited[nextRow][nextCol]) {
+                                visited[nextRow][nextCol] = true;
+                                queue.offer(new int[]{nextRow, nextCol});
                             }
                         }
                     }
