@@ -148,13 +148,14 @@ Before simulating string operations step by step, check for mathematical invaria
 
 ## 🛠️ Quick Reference Complexity & Idioms
 
-| Operation / Pattern | Optimal Java Idiom | Time Complexity | Space Complexity |
-| :--- | :--- | :--- | :--- |
-| **Dynamic String Building** | `StringBuilder` | $O(N)$ | $O(N)$ |
-| **Lowercase Frequency Count** | `int[] freq = new int[26]` | $O(N)$ | $O(1)$ |
-| **Circular Character Shift** | `(char) ((c - 'a' + k) % 26 + 'a')` | $O(1)$ per char | $O(1)$ |
-| **Reverse Words / Subarrays** | `char[]` + two-pointer swap | $O(N)$ | $O(N)$ (or $O(1)$ on `char[]`) |
-| **Prefix/Suffix Aggregation** | Two-pass reuse of output `int[]` | $O(N)$ | $O(1)$ auxiliary |
+| Operation / Pattern | Optimal Java Idiom | Time Complexity | Space Complexity | Example |
+| :--- | :--- | :--- | :--- | :--- |
+| **Dynamic String Building** | `StringBuilder` | $O(N)$ | $O(N)$ | `StringBuilder sb = new StringBuilder();`<br>`sb.append("ab").append('c');`<br>`return sb.toString(); // "abc"` |
+| **Lowercase Frequency Count** | `int[] freq = new int[26]` | $O(N)$ | $O(1)$ | `int[] freq = new int[26];`<br>`for (char c : s.toCharArray()) freq[c - 'a']++;` |
+| **Circular Character Shift** | Forward: `(char) ((c - 'a' + k) % 26 + 'a')`<br>Backward: `(char) ((c - 'a' - k % 26 + 26) % 26 + 'a')` | $O(1)$ per char | $O(1)$ | **Forward** `'z'` by `k = 2`:<br>`(char) (('z' - 'a' + 2) % 26 + 'a')` $\rightarrow$ `'b'`<br>**Backward** `'a'` by `k = 27`:<br>`(char) (('a' - 'a' - 27 % 26 + 26) % 26 + 'a')` $\rightarrow$ `'z'` |
+| **Reverse Words / Subarrays** | `char[]` + two-pointer swap | $O(N)$ | $O(N)$ (or $O(1)$ on `char[]`) | `char[] a = s.toCharArray();`<br>`for (int l = 0, r = a.length - 1; l < r; l++, r--) { char t = a[l]; a[l] = a[r]; a[r] = t; }` |
+| **Prefix/Suffix Aggregation** | Two-pass reuse of output `int[]` | $O(N)$ | $O(1)$ auxiliary | Product of array except self (`[1,2,3,4]` $\rightarrow$ `[24,12,8,6]`):<br>Left pass stores prefix products in `res[]`, right pass multiplies by running `suffix`. |
+
 
 ---
 
