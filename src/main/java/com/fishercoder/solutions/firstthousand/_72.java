@@ -11,12 +11,12 @@ public class _72 {
         public int minDistance(String word1, String word2) {
             int m = word1.length();
             int n = word2.length();
-            int[][] dp = new int[m + 1][n + 1];
+            int[][] dp = new int[m + 1][n + 1]; //dp[i][j] means: the minimum edits needed to turn word1[0...i-1] into word2[0...j-1]
             for (int i = 0; i < m + 1; i++) {
                 dp[i][0] = i; // this means it takes i deletions to change a string of length i to an empty string
             }
             for (int j = 0; j < n + 1; j++) {
-                dp[0][j] = j; // this means it takes j deletions to change a string of length j to an empty string
+                dp[0][j] = j; // this means it takes j insertions to change an empty string to a string of length j
             }
             for (int i = 1; i < m + 1; i++) {
                 for (int j = 1; j < n + 1; j++) {
