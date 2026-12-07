@@ -5,38 +5,29 @@ import java.util.Arrays;
 public class _72 {
 
     public static class Solution1 {
+        /**
+         * Classic DP problem/template.
+         */
         public int minDistance(String word1, String word2) {
             int m = word1.length();
             int n = word2.length();
-            if (m == 0) {
-                return n;
-            }
-            if (n == 0) {
-                return m;
-            }
-            char[] str1 = word1.toCharArray();
-            char[] str2 = word2.toCharArray();
-
-            int[][] table = new int[m + 1][n + 1];
+            int[][] dp = new int[m + 1][n + 1];
             for (int i = 0; i < m + 1; i++) {
-                table[i][0] = i;
+                dp[i][0] = i; // this means it takes i deletions to change a string of length i to an empty string
             }
             for (int j = 0; j < n + 1; j++) {
-                table[0][j] = j;
+                dp[0][j] = j; // this means it takes j deletions to change a string of length j to an empty string
             }
             for (int i = 1; i < m + 1; i++) {
                 for (int j = 1; j < n + 1; j++) {
-                    int cost = 0;
-                    if (str1[i - 1] != str2[j - 1]) {
-                        cost = 1;
+                    if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+                        dp[i][j] = dp[i - 1][j - 1]; // this means if word1's ith char equals to word2's jth char, no change is needed
+                    } else {
+                        dp[i][j] = 1 + Math.min(Math.min(dp[i - 1][j], dp[i][j - 1]), dp[i - 1][j - 1]); // this means one change is needed, then we'll take the minimum from all three directions: top (delete), left (insert) and top-left diagonal (replace)
                     }
-                    table[i][j] =
-                            Math.min(
-                                    Math.min(table[i - 1][j] + 1, table[i][j - 1] + 1),
-                                    table[i - 1][j - 1] + cost);
                 }
             }
-            return table[m][n];
+            return dp[m][n];
         }
     }
 
