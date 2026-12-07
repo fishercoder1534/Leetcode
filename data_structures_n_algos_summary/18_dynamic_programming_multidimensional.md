@@ -15,37 +15,38 @@ Used for problems calculating optimal paths, path counts, or minimum costs acros
 ```java
 // Standard 2D Grid Path Template
 public int minPathSum(int[][] grid) {
-    int rows = grid.length;
-    int cols = grid[0].length;
-    int[][] dp = new int[rows][cols];
-    
-    // 1. Base Case: Starting Cell
-    dp[0][0] = grid[0][0];
-    
-    // 2. Base Cases: First Row (Can only move right)
+  int rows = grid.length;
+  int cols = grid[0].length;
+  int[][] dp = new int[rows][cols];
+
+  // 1. Base Case: Starting Cell
+  dp[0][0] = grid[0][0];
+
+  // 2. Base Cases: First Row (Can only move right)
+  for (int j = 1; j < cols; j++) {
+    dp[0][j] = dp[0][j - 1] + grid[0][j];
+  }
+
+  // 3. Base Cases: First Column (Can only move down)
+  for (int i = 1; i < rows; i++) {
+    dp[i][0] = dp[i - 1][0] + grid[i][0];
+  }
+
+  // 4. State Transition for Inner Cells
+  for (int i = 1; i < rows; i++) {
     for (int j = 1; j < cols; j++) {
-        dp[0][j] = dp[0][j - 1] + grid[0][j];
+      dp[i][j] = grid[i][j] + Math.min(dp[i - 1][j], dp[i][j - 1]);
     }
-    
-    // 3. Base Cases: First Column (Can only move down)
-    for (int i = 1; i < rows; i++) {
-        dp[i][0] = dp[i - 1][0] + grid[i][0];
-    }
-    
-    // 4. State Transition for Inner Cells
-    for (int i = 1; i < rows; i++) {
-        for (int j = 1; j < cols; j++) {
-            dp[i][j] = grid[i][j] + Math.min(dp[i - 1][j], dp[i][j - 1]);
-        }
-    }
-    
-    return dp[rows - 1][cols - 1];
+  }
+
+  return dp[rows - 1][cols - 1];
 }
 ```
 
 ### Case B: String Sequence Alignment (LCS / Edit Distance)
-Used when matching subsequences or editing text across two structural input dimensions.
+Used when matching subsequences or editing text across two structural input dimensions. Both run in **$O(M \times N)$ time** and **$O(M \times N)$ space**.
 
+#### 1. Longest Common Subsequence (LCS)
 ```java
 // Standard Longest Common Subsequence Template
 public int longestCommonSubsequence(String text1, String text2) {
@@ -71,6 +72,36 @@ public int longestCommonSubsequence(String text1, String text2) {
 }
 ```
 
+#### 2. Edit Distance (Levenshtein Distance)
+Unlike LCS (which starts at `0` and maximizes matches), Edit Distance initializes boundary base cases (`dp[i][0] = i`, `dp[0][j] = j`) and minimizes operations across **delete** (`top`), **insert** (`left`), and **replace** (`top-left diagonal`).
+
+```java
+/**
+ * Classic DP problem/template: LeetCode 72. Edit Distance
+ */
+public int minDistance(String word1, String word2) {
+  int m = word1.length();
+  int n = word2.length();
+  int[][] dp = new int[m + 1][n + 1];
+  for (int i = 0; i < m + 1; i++) {
+    dp[i][0] = i; // this means it takes i deletions to change a string of length i to an empty string
+  }
+  for (int j = 0; j < n + 1; j++) {
+    dp[0][j] = j; // this means it takes j insertions to change an empty string to a string of length j
+  }
+  for (int i = 1; i < m + 1; i++) {
+    for (int j = 1; j < n + 1; j++) {
+      if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+        dp[i][j] = dp[i - 1][j - 1]; // this means if word1's ith char equals to word2's jth char, no change is needed
+      } else {
+        dp[i][j] = 1 + Math.min(Math.min(dp[i - 1][j], dp[i][j - 1]), dp[i - 1][j - 1]); // this means one change is needed, taking the minimum from all three directions: top (delete), left (insert), top-left diagonal (replace)
+      }
+    }
+  }
+  return dp[m][n];
+}
+```
+
 ---
 
 ## Part II: 0/1 Knapsack Dynamic Programming
@@ -92,10 +123,10 @@ Every 0/1 Knapsack problem maps onto three building blocks:
 When compressing the 2D table `dp[i][c]` into a 1D array `dp[c]`, the direction of the capacity loop determines whether items can be reused:
 
 * **0/1 Knapsack (Backward: `c = W` down to `w_i`):**
-    * When computing `dp[c] = Math.max(dp[c], dp[c - w_i] + v_i)`, `dp[c - w_i]` still holds the result from the **previous item** (`i - 1`).
-    * This guarantees item $i$ is added **at most once**.
+  * When computing `dp[c] = Math.max(dp[c], dp[c - w_i] + v_i)`, `dp[c - w_i]` still holds the result from the **previous item** (`i - 1`).
+  * This guarantees item $i$ is added **at most once**.
 * **Unbounded Knapsack (Forward: `c = w_i` up to `W`):**
-    * `dp[c - w_i]` may already include item $i$ from earlier in the same pass, allowing **unlimited copies** of item $i$.
+  * `dp[c - w_i]` may already include item $i$ from earlier in the same pass, allowing **unlimited copies** of item $i$.
 
 ### 3. Standard Java Templates
 
@@ -105,9 +136,9 @@ Initialize `dp` with `0`. Every `dp[c]` represents the best value for capacity $
 ```java
 int[] dp = new int[W + 1];
 for (int i = 0; i < n; i++) {
-    for (int c = W; c >= weights[i]; c--) {
-        dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i]);
-    }
+        for (int c = W; c >= weights[i]; c--) {
+           dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i]);
+        }
 }
 return dp[W];
 ```
@@ -121,8 +152,8 @@ dp[0] = true;
 for (int num : nums) {
     for (int s = target; s >= num; s--) {
         dp[s] = dp[s] || dp[s - num];
+        }
     }
-}
 return dp[target];
 ```
 
