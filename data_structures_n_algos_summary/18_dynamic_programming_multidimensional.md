@@ -75,6 +75,10 @@ public int longestCommonSubsequence(String text1, String text2) {
 #### 2. Edit Distance (Levenshtein Distance)
 Unlike LCS (which starts at `0` and maximizes matches), Edit Distance initializes boundary base cases (`dp[i][0] = i`, `dp[0][j] = j`) and minimizes operations across **delete** (`top`), **insert** (`left`), and **replace** (`top-left diagonal`).
 
+* **Why Matches Step Diagonally (`dp[i - 1][j - 1]`):
+  * ** When `word1[i - 1] == word2[j - 1]`, both characters pair up for free (`+ 0` cost) and are consumed together, reducing the problem to aligning the remaining prefixes `word1[0...i-2]` and `word2[0...j-2]`. 
+  * Stepping from `dp[i - 1][j]` or `dp[i][j - 1]` instead would leave one of the matching characters unmatched and force an unnecessary edit later.
+
 ```java
 /**
  * Classic DP problem/template: LeetCode 72. Edit Distance
