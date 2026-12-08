@@ -3,39 +3,31 @@ package com.fishercoder.solutions.firstthousand;
 public class _875 {
     public static class Solution1 {
         public int minEatingSpeed(int[] piles, int h) {
-            long left = Long.MAX_VALUE;
-            long right = Long.MIN_VALUE;
+            int min = 1;
+            int max = Integer.MIN_VALUE;
             for (int pile : piles) {
-                left = Math.min(left, pile);
-                right = Math.max(right, pile);
+                max = Math.max(max, pile);
             }
-            left /= h;
-            while (left + 1 < right) {
-                long mid = left + (right - left) / 2;
-                if (possibleSpeed((int) mid, piles, h)) {
-                    right = mid;
+            int candidate = max;
+            do {
+                int mid = min + (max - min) / 2;
+                long hoursRemaining = canFinishAtSpeed(mid, piles, h);
+                if (hoursRemaining >= 0) {
+                    candidate = Math.min(candidate, mid);
+                    max = mid - 1;
                 } else {
-                    left = mid;
+                    min = mid + 1;
                 }
-            }
-            return possibleSpeed((int) left, piles, h) ? (int) left : (int) (left + 1);
+            } while (min <= max);
+            return candidate;
         }
 
-        private boolean possibleSpeed(int speed, int[] piles, int hour) {
-            if (speed <= 0) {
-                return false;
-            }
-            long usedHours = 0;
+        private long canFinishAtSpeed(long speed, int[] piles, int h) {
+            long hours = 0;
             for (int pile : piles) {
-                if (pile <= speed) {
-                    usedHours++;
-                } else {
-                    usedHours += pile / speed;
-                    pile %= speed;
-                    usedHours += pile > 0 ? 1 : 0;
-                }
+                hours += (pile + speed - 1) / speed; // this is safe to do round up division, e.g. 10 / 3 = 3 as regular division, but if you want to round up, you can do (10 + 3 - 1) / 3 = 12 / 3 = 4, so it gets rounded up
             }
-            return usedHours <= hour;
+            return h - hours;
         }
     }
 }
