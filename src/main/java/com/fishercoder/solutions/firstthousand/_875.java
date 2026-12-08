@@ -25,7 +25,8 @@ public class _875 {
         private long canFinishAtSpeed(long speed, int[] piles, int h) {
             long hours = 0;
             for (int pile : piles) {
-                hours += (pile + speed - 1) / speed; // this is safe to do round up division, e.g. 10 / 3 = 3 as regular division, but if you want to round up, you can do (10 + 3 - 1) / 3 = 12 / 3 = 4, so it gets rounded up
+                //hours += (pile + speed - 1) / speed; // this is safe to do round up division, e.g. 10 / 3 = 3 as regular division, but if you want to round up, you can do (10 + 3 - 1) / 3 = 12 / 3 = 4, so it gets rounded up
+                hours += Math.ceilDiv(pile, speed); //or use this way with Java 18+ to do round-up division
             }
             return h - hours;
         }
