@@ -1,27 +1,16 @@
 package com.fishercoder.solutions.firstthousand;
 
 import com.fishercoder.common.classes.TreeNode;
+
 import java.util.LinkedList;
 
 public class _104 {
 
     public static class Solution1 {
-        /*
+        /**
          * Recursive solution:
          * Time: O(n)
          * Space: O(n)
-         */
-        public int maxDepth(TreeNode root) {
-            if (root == null) {
-                return 0;
-            }
-            return Math.max(maxDepth(root.left), maxDepth(root.right)) + 1;
-        }
-    }
-
-    public static class Solution2 {
-        /*
-         * A more verbose recursive solution for easier understanding.
          */
         public int maxDepth(TreeNode root) {
             if (root == null) {
@@ -33,8 +22,8 @@ public class _104 {
         }
     }
 
-    public static class Solution3 {
-        /*
+    public static class Solution2 {
+        /**
          * Iterative solution:
          * Time: O(n)
          * Space: O(n)
