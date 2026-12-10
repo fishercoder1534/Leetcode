@@ -24,4 +24,30 @@ public class _1448 {
             return count;
         }
     }
+
+    public static class Solution2 {
+        /**
+         * My completely original solution.
+         */
+        int goodNodes = 0;
+
+        public int goodNodes(TreeNode root) {
+            if (root == null) {
+                return 0;
+            }
+            preorder(root, root.val);
+            return goodNodes;
+        }
+
+        private void preorder(TreeNode root, int maxValue) {
+            if (root == null) {
+                return;
+            }
+            if (root.val >= maxValue) {
+                goodNodes++;
+            }
+            preorder(root.left, Math.max(maxValue, root.val));
+            preorder(root.right, Math.max(maxValue, root.val));
+        }
+    }
 }
