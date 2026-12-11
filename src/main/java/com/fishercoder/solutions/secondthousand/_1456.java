@@ -1,36 +1,32 @@
 package com.fishercoder.solutions.secondthousand;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
 public class _1456 {
     public static class Solution1 {
+        Set<Character> vowels = new HashSet<>(Arrays.asList('a', 'e', 'i', 'o', 'u'));
+
         public int maxVowels(String s, int k) {
-            Set<Character> set = new HashSet<>();
-            set.add('a');
-            set.add('e');
-            set.add('i');
-            set.add('o');
-            set.add('u');
-            int max = Integer.MIN_VALUE;
+            int maxVowelCount = 0;
             int i = 0;
-            int vowels = 0;
             for (; i < k; i++) {
-                if (set.contains(s.charAt(i))) {
-                    vowels++;
+                if (vowels.contains(s.charAt(i))) {
+                    maxVowelCount++;
                 }
             }
-            max = Math.max(max, vowels);
+            int currentVowelCount = maxVowelCount;
             for (; i < s.length(); i++) {
-                if (set.contains(s.charAt(i))) {
-                    vowels++;
+                if (vowels.contains(s.charAt(i))) {
+                    currentVowelCount++;
                 }
-                if (set.contains(s.charAt(i - k))) {
-                    vowels--;
+                if (vowels.contains(s.charAt(i - k))) {
+                    currentVowelCount--;
                 }
-                max = Math.max(max, vowels);
+                maxVowelCount = Math.max(maxVowelCount, currentVowelCount);
             }
-            return max;
+            return maxVowelCount;
         }
     }
 }
