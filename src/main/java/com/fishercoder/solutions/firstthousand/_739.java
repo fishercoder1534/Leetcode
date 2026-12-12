@@ -40,6 +40,7 @@ public class _739 {
             int[] result = new int[n];
             Deque<Integer> stack = new ArrayDeque<>();
             for (int i = 0; i < n; i++) {
+                //Whenever a warmer day temperatures[i] > temperatures[stack.peek()] arrives, it resolves all colder days waiting at the top of the stack (i - poppedIndex).
                 while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
                     int poppedIndex = stack.pop();
                     result[poppedIndex] = i - poppedIndex;
