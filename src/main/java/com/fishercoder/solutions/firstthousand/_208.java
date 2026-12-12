@@ -51,10 +51,5 @@ public class _208 {
                 return true;
             }
         }
-
-        // Your Trie object will be instantiated and called as such:
-        // Trie trie = new Trie();
-        // trie.insert("somestring");
-        // trie.search("key");
     }
 }
