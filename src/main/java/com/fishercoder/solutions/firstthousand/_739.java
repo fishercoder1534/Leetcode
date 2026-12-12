@@ -6,6 +6,10 @@ import java.util.Deque;
 public class _739 {
 
     public static class Solution1 {
+        /**
+         * This is naive brute force.
+         * Time: O(n^2)
+         */
         public int[] dailyTemperatures(int[] temperatures) {
             if (temperatures == null || temperatures.length == 0) {
                 return temperatures;
