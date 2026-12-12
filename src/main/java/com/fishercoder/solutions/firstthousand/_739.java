@@ -31,7 +31,7 @@ public class _739 {
         /**
          * This is employing monotonic stack strategy:
          * During the execution of this program, the stack always holds two things:
-         * 1. Indices of days whose warmer temperature has not yet been found.
+         * 1. Indices of days whose warmer temperature have NOT yet been found;
          * 2. Indices that represent temperatures in a strictly decreasing (or non-increasing) order from the bottom of the stack to the top.
          * Because of this property, this data structure is called a monotonic decreasing stack.
          */
@@ -41,10 +41,10 @@ public class _739 {
             Deque<Integer> stack = new ArrayDeque<>();
             for (int i = 0; i < n; i++) {
                 while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
-                    int prevIndex = stack.pollFirst();
-                    result[prevIndex] = i - prevIndex;
+                    int poppedIndex = stack.pop();
+                    result[poppedIndex] = i - poppedIndex;
                 }
-                stack.addFirst(i);
+                stack.push(i);
             }
             return result;
         }
