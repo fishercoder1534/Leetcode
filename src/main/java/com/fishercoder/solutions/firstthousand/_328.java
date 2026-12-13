@@ -9,7 +9,7 @@ public class _328 {
             if (head != null) {
                 ListNode odd = head;
                 ListNode even = head.next;
-                ListNode evenHead = even;
+                ListNode evenHead = even; // this evenHead is a variable that's used to store the head of even nodes so that it could be connected to the end of the odd nodes in the end
 
                 /**
                  * If you change the loop condition to while (odd != null && odd.next != null), your
@@ -24,7 +24,7 @@ public class _328 {
                     even = even.next;
                 }
 
-                odd.next = evenHead;
+                odd.next = evenHead; // now we connect the head of the even nodes to the tail of the odd nodes.
             }
             return head;
         }
