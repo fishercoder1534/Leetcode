@@ -2,7 +2,7 @@ package com.fishercoder.solutions.firstthousand;
 
 public class _11 {
     public static class Solution1 {
-        /*
+        /**
          * Two pointer technique.
          * Well explained here: https://leetcode.com/problems/container-with-most-water/discuss/6100/Simple-and-clear-proofexplanation
          */
