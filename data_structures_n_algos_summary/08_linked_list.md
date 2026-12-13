@@ -128,10 +128,10 @@ public ListNode oddEvenList(ListNode head) {
     // 3. Leapfrog pointers until the leading pointer reaches the end
     // Because 'even' is always ahead of 'odd', checking 'even' bounds is sufficient
     while (even != null && even.next != null) {
-        odd.next = even.next;
+        odd.next = odd.next.next;
         odd = odd.next;
 
-        even.next = odd.next;
+        even.next = even.next.next;
         even = even.next;
     }
 
