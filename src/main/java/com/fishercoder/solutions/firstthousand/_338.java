@@ -14,11 +14,14 @@ public class _338 {
             return ones;
         }
 
-        private int countOnes(int i) {
+        /**
+         * This is a.k.a Brian Kernighan's algorithm.
+         */
+        private int countOnes(int num) {
             int ones = 0;
-            while (i != 0) {
+            while (num != 0) {
                 ones++;
-                i &= (i - 1);
+                num &= (num - 1); // clears the right-most 1-bit
             }
             return ones;
         }
