@@ -3,12 +3,13 @@
 * **`^` exclusive or:**
     * This is incredibly useful in CS:
         * **The XOR operator (`^`) outputs `true` if only one condition is true, canceling out identical values:**
-            | Value A | Value B | Result (A ^ B) |
-            | :--- | :--- | :--- |
-            | `false` | `false` | `false` |
-            | `false` | `true` | `true` |
-            | `true` | `false` | `true` |
-            | `true` | `true` | `false` |
+
+          | Value A | Value B | Result (A ^ B) |
+                      | :--- | :--- | :--- |
+          | `false` | `false` | `false` |
+          | `false` | `true` | `true` |
+          | `true` | `false` | `true` |
+          | `true` | `true` | `false` |
         * **A number `^` with itself will result in zero:**
             * `num1 ^ num1 = 0`
         * **Toggling state:** Any number `^` with **_one_** will toggle every bit of this number:
@@ -144,7 +145,7 @@ class Solution {
             // Count total bits set to 1 (characters with odd counts)
             int oddCount = Integer.bitCount(substringMask);
             
-            // Each single replacement fixes 2 odd counts simultaneously
+            // Every single replacement fixes 2 odd counts simultaneously
             ans.add(oddCount / 2 <= k);
         }
         return ans;
@@ -152,4 +153,107 @@ class Solution {
 }
 ```
 
-1. [1177. Can Make Palindrome from Substring](https://leetcode.com/problems/can-make-palindrome-from-substring/)
+* 1177. Can Make Palindrome from Substring
+
+---
+
+### 2. Counting Set Bits (Hamming Weight & DP Over `0..n`)
+
+When you need to count the number of `1`-bits (set bits) in an integer without built-in hardware intrinsics like `Integer.bitCount(n)`, you can either jump directly between set bits or inspect the least significant bit one shift at a time.
+
+#### Single-Integer Approaches
+
+##### A. Brian Kernighan's Algorithm ($\mathcal{O}(k)$)
+Subtracting `1` from `n` flips the **rightmost `1`-bit** to `0` and turns all trailing `0`s after it into `1`s. Performing a bitwise `AND` with the original `n` zeroes out that lowest set bit while leaving all higher bits intact:
+
+$$\begin{aligned}
+n &= 12 \quad (\texttt{1100}_2) \\
+n - 1 &= 11 \quad (\texttt{1011}_2) \\
+n \ \& \ (n - 1) &= 8 \quad \ (\texttt{1000}_2) \quad \leftarrow \text{Rightmost } 1 \text{ cleared}
+\end{aligned}$$
+
+* **Time Complexity:** $\mathcal{O}(k)$, where $k$ is the number of set bits (at most $32$ for a standard `int`).
+* **Negative Numbers:** Works natively with two's complement negative integers as long as the loop condition checks `n != 0` rather than `n > 0`.
+
+```java
+public int countSetBits(int n) {
+    int count = 0;
+    while (n != 0) {
+        n &= (n - 1); // Clears the rightmost 1-bit
+        count++;
+    }
+    return count;
+}
+```
+
+##### B. Unsigned Right-Shift Approach ($\mathcal{O}(32)$)
+Check the least significant bit using `n & 1` and shift right until `n` becomes `0`.
+
+```java
+public int countSetBitsShift(int n) {
+    int count = 0;
+    while (n != 0) {
+        count += (n & 1); // Add 1 if the last bit is set
+        n >>>= 1;         // Unsigned right shift (fills leftmost bit with 0)
+    }
+    return count;
+}
+```
+
+* **Important:** Always use the unsigned right shift (`>>>=`) instead of signed right shift (`>>=`). Using `>>=` on a negative number shifts in `1`s from the left, causing an infinite loop.
+
+---
+
+#### Scaling to a Range (`0` to `n`) in $\mathcal{O}(n)$ Time
+Instead of counting bits from scratch for every number from $0$ to $n$ ($\mathcal{O}(n \log n)$), combine bit manipulation with **Dynamic Programming** to reuse the already computed result of a strictly smaller number.
+
+##### Approach 1: Right Shift + Last Bit (`i >> 1`) — *Most Intuitive*
+Shifting a number right by `1` (`i >> 1`) drops its least significant bit (equivalent to integer division `i / 2`). Since `i >> 1` is strictly smaller than `i`, its bit count is already stored in `dp[i >> 1]`. Add `1` if the dropped last bit (`i & 1`) was set.
+
+* **Recurrence:** `dp[i] = dp[i >> 1] + (i & 1)`
+
+```java
+class Solution {
+    public int[] countBits(int n) {
+        int[] dp = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            dp[i] = dp[i >> 1] + (i & 1);
+        }
+        return dp;
+    }
+}
+```
+
+**Walkthrough (`n = 5`):**
+
+* `dp[0] = 0` (`0`)
+* `dp[1] = dp[0] + (1 & 1) = 0 + 1 = 1` (`1`)
+* `dp[2] = dp[1] + (2 & 1) = 1 + 0 = 1` (`10`)
+* `dp[3] = dp[1] + (3 & 1) = 1 + 1 = 2` (`11`)
+* `dp[4] = dp[2] + (4 & 1) = 1 + 0 = 1` (`100`)
+* `dp[5] = dp[2] + (5 & 1) = 1 + 1 = 2` (`101`)
+
+##### Approach 2: Brian Kernighan's DP (`i & (i - 1)`) — *Alternative $\mathcal{O}(n)$*
+Clearing the rightmost set bit leaves a strictly smaller number `i & (i - 1)` that has **exactly one fewer** `1`-bit than `i`.
+
+* **Recurrence:** `dp[i] = dp[i & (i - 1)] + 1`
+
+```java
+class Solution {
+    public int[] countBits(int n) {
+        int[] dp = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            dp[i] = dp[i & (i - 1)] + 1;
+        }
+        return dp;
+    }
+}
+```
+
+##### Complexity Analysis
+* **Time Complexity:** $\mathcal{O}(n)$ — Single pass from $1$ to $n$ with $\mathcal{O}(1)$ bitwise operations per element.
+* **Space Complexity:** $\mathcal{O}(1)$ auxiliary space ($\mathcal{O}(n)$ including the required `dp` output array).
+
+##### Related Problems
+338. Counting Bits
+191. Number of 1 Bits
