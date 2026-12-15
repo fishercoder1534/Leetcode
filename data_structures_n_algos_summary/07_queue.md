@@ -67,6 +67,48 @@ public List<List<Integer>> levelOrder(TreeNode root) {
 }
 ```
 
+### Alternative Pattern: Circular Simulation / Multi-Queue Duel
+* **Overview:** When multiple competing groups take turns in a repeating cycle (`0` to `n - 1`) and eliminate each other across rounds, separate queues track each group's active turn order.
+* **Core Components:**
+  * **Separate FIFO Queues:** Partition initial indices (`0` to `n - 1`) into one queue per group so each queue stays sorted by arrival/turn time.
+  * **Turn Resolution (`frontA < frontB`):** Poll the head of each queue; the smaller index acts first and eliminates the larger index.
+  * **Cycle Advancement (`index + n`):** Re-enqueue the winner with `index + n` (where `n` is the initial total size) to schedule them for the next round without mutating an array or tracking round boundaries.
+
+```java
+// Pattern: Multi-Queue Circular Turn Simulation (e.g., LeetCode 649 - Dota2 Senate)
+public String simulateCircularDuel(String sequence) {
+    int n = sequence.length();
+    Deque<Integer> groupA = new ArrayDeque<>();
+    Deque<Integer> groupB = new ArrayDeque<>();
+
+    // 1. Partition initial turn indices into separate queues
+    for (int i = 0; i < n; i++) {
+        if (sequence.charAt(i) == 'R') {
+            groupA.offerLast(i);
+        } else {
+            groupB.offerLast(i);
+        }
+    }
+
+    // 2. Compare earliest active turns and re-queue the winner for the next cycle (+ n)
+    while (!groupA.isEmpty() && !groupB.isEmpty()) {
+        int turnA = groupA.pollFirst();
+        int turnB = groupB.pollFirst();
+
+        if (turnA < turnB) {
+            groupA.offerLast(turnA + n);
+        } else {
+            groupB.offerLast(turnB + n);
+        }
+    }
+
+    // 3. Return the surviving group
+    return groupA.isEmpty() ? "Dire" : "Radiant";
+}
+```
+
+
+
 ### Java `Deque` API Cheat Sheet (Queue vs. Stack)
 | Role | Recommended Declaration | Why |
 |---|---|---|
