@@ -68,10 +68,30 @@ public List<List<Integer>> levelOrder(TreeNode root) {
 ```
 
 ### Java `Deque` API Cheat Sheet (Queue vs. Stack)
-* **Rule of Thumb:** Stick strictly to **`offer` / `poll` / `peek`** for **Queue (FIFO)** and **`push` / `pop` / `peek`** for **Stack (LIFO)**—never mix `add()` with `pop()`.
+* **Best Practice (Zero Confusion):** Always use explicit **`*First()`** and **`*Last()`** methods (`offerLast`, `pollFirst`, `peekFirst`, etc.) instead of shorthand methods (`add`, `pop`, `push`, `offer`).
+* **Why `offer*` / `poll*` / `peek*`:** They safely return `false` or `null` on full/empty deques, whereas `add*` / `remove*` / `get*` throw exceptions (`IllegalStateException` / `NoSuchElementException`).
+* **Declaration Tip:** Always declare as `Deque<T> dq = new ArrayDeque<>();` (`Queue<T>` hides `*First()`/`*Last()` and `push()`/`pop()`).
 
-| **Operation** | **Queue (FIFO)** | **Stack (LIFO)** | **Equivalent `Deque` Method** | **Empty Behavior** |
-|---|---|---|---|---|
-| **Insert** | `offer(e)` | `push(e)` | Queue: `offerLast(e)`<br>Stack: `addFirst(e)` | `offer` returns `false`; `push` throws `IllegalStateException` if full |
-| **Remove** | `poll()` | `pop()` | Queue: `pollFirst()`<br>Stack: `removeFirst()` | `poll` returns `null`; `pop` throws `NoSuchElementException` |
-| **Inspect** | `peek()` | `peek()` | Both: `peekFirst()` | Both return `null` |
+```text
+HEAD (First)                                      TAIL (Last)
+  ├── offerFirst(e) / push(e)  [Stack insert]       ├── offerLast(e) / offer(e) / add(e)    [Queue insert]
+  ├── pollFirst() / poll()     [Queue remove]       ├── pollLast()                          [Back remove]
+  ├── removeFirst() / pop()    [Stack remove]       └── peekLast()                          [Inspect tail]
+  └── peekFirst() / peek()     [Inspect head]
+```
+
+| Pattern | Insert | Remove | Inspect |
+|---|---|---|---|
+| **Queue (FIFO)** *(Recommended)* | `offerLast(e)` | `pollFirst()` | `peekFirst()` |
+| **Stack (LIFO — at Head)** | `offerFirst(e)` | `pollFirst()` | `peekFirst()` |
+| **Stack (LIFO — at Tail)** *(Great for Monotonic)* | `offerLast(e)` | `pollLast()` | `peekLast()` |
+
+| Shorthand Method | Explicit Equivalent | End Affected | On Empty / Full |
+|---|---|---|---|
+| `offer(e)` | `offerLast(e)` | **Tail** | Returns `false` if full |
+| `add(e)` | `addLast(e)` | **Tail** | Throws `IllegalStateException` if full |
+| `push(e)` | `addFirst(e)` | **Head** | Throws `IllegalStateException` if full |
+| `poll()` | `pollFirst()` | **Head** | Returns `null` if empty |
+| `pop()` | `removeFirst()` | **Head** | Throws `NoSuchElementException` if empty |
+| `peek()` | `peekFirst()` | **Head** | Returns `null` if empty |
+
