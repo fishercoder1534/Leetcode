@@ -1,21 +1,23 @@
 package com.fishercoder.solutions.firstthousand;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class _933 {
     public static class Solution1 {
         public static class RecentCounter {
 
-            LinkedList<Integer> slidingWindow;
+            Deque<Integer> slidingWindow;
 
             public RecentCounter() {
-                slidingWindow = new LinkedList<>();
+                slidingWindow = new ArrayDeque<>();
             }
 
             public int ping(int t) {
                 slidingWindow.addLast(t);
-                while (!slidingWindow.isEmpty() && t - slidingWindow.getFirst() > 3000) {
-                    slidingWindow.removeFirst();
+                int lowerBound = t - 3000;
+                while (!slidingWindow.isEmpty() && slidingWindow.peek() < lowerBound) {
+                    slidingWindow.pollFirst();
                 }
                 return slidingWindow.size();
             }

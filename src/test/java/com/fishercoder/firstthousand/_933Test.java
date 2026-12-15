@@ -17,5 +17,8 @@ public class _933Test {
     @Test
     public void test1() {
         assertEquals(1, solution1.ping(1));
+        assertEquals(2, solution1.ping(100));
+        assertEquals(3, solution1.ping(3001));
+        assertEquals(3, solution1.ping(3002));
     }
 }
