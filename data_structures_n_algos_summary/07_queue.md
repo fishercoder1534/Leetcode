@@ -68,9 +68,15 @@ public List<List<Integer>> levelOrder(TreeNode root) {
 ```
 
 ### Java `Deque` API Cheat Sheet (Queue vs. Stack)
+| Role | Recommended Declaration | Why |
+|---|---|---|
+| **Queue (FIFO)** | `Deque<T> q = new ArrayDeque<>();` *(or `Queue<T>`)* | Faster and lighter than `LinkedList` (`Deque<T>` exposes `*First()` / `*Last()`) |
+| **Stack (LIFO)** | `Deque<T> s = new ArrayDeque<>();` | Replaces legacy `Stack<T>` (which is synchronized and slow) |
+
 * **Best Practice (Zero Confusion):** Always use explicit **`*First()`** and **`*Last()`** methods (`offerLast`, `pollFirst`, `peekFirst`, etc.) instead of shorthand methods (`add`, `pop`, `push`, `offer`).
 * **Why `offer*` / `poll*` / `peek*`:** They safely return `false` or `null` on full/empty deques, whereas `add*` / `remove*` / `get*` throw exceptions (`IllegalStateException` / `NoSuchElementException`).
 * **Declaration Tip:** Always declare as `Deque<T> dq = new ArrayDeque<>();` (`Queue<T>` hides `*First()`/`*Last()` and `push()`/`pop()`).
+
 
 ```text
 HEAD (First)                                      TAIL (Last)
