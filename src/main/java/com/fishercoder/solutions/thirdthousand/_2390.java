@@ -12,17 +12,17 @@ public class _2390 {
                     if (!stack.isEmpty()) {
                         // this is just being defensive, as the problem already stated that it's
                         // always valid to remove on the left side of the *
-                        stack.pop();
+                        stack.pollLast();
                     }
                 } else {
-                    stack.push(s.charAt(i));
+                    stack.addLast(s.charAt(i));
                 }
             }
             StringBuilder sb = new StringBuilder();
             while (!stack.isEmpty()) {
-                sb.append(stack.pop());
+                sb.append(stack.pollFirst());
             }
-            return sb.reverse().toString();
+            return sb.toString();
         }
     }
 }
