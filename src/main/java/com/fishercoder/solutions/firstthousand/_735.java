@@ -6,47 +6,39 @@ import java.util.LinkedList;
 
 public class _735 {
     public static class Solution1 {
+        /**
+         * My completely original solution using a queue.
+         */
         public int[] asteroidCollision(int[] asteroids) {
-            Deque<Integer> stack = new LinkedList<>();
+            Deque<Integer> queue = new ArrayDeque<>();
             for (int i = 0; i < asteroids.length; i++) {
-                if (!stack.isEmpty() && stack.peek() > 0 && asteroids[i] < 0) {
-                    if (Math.abs(stack.peek()) < Math.abs(asteroids[i])) {
-                        stack.pop();
-                        stack.push(asteroids[i]);
-                        collide(stack);
-                    } else if (Math.abs(stack.peek()) == Math.abs(asteroids[i])) {
-                        stack.pop();
-                    }
+                if (queue.isEmpty()) {
+                    queue.addLast(asteroids[i]);
                 } else {
-                    stack.push(asteroids[i]);
+                    if (queue.peekLast() > 0) {
+                        if (asteroids[i] < 0) {
+                            //the negative one will collide all smaller positive ones
+                            while (!queue.isEmpty() && queue.peekLast() >= 0 && Math.abs(asteroids[i]) > queue.peekLast()) {
+                                queue.pollLast();
+                            }
+                            if (queue.isEmpty() || queue.peekLast() < 0) {
+                                queue.addLast(asteroids[i]);
+                            } else if (queue.peekLast() == Math.abs(asteroids[i]) && queue.peekLast() > 0) {
+                                queue.pollLast();
+                            }
+                        } else {
+                            queue.addLast(asteroids[i]);
+                        }
+                    } else {
+                        queue.addLast(asteroids[i]);
+                    }
                 }
             }
-            int[] result = new int[stack.size()];
-            int i = stack.size();
-            while (!stack.isEmpty()) {
-                result[--i] = stack.pop();
+            int[] result = new int[queue.size()];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = queue.pollFirst();
             }
             return result;
-        }
-
-        private void collide(Deque<Integer> stack) {
-            do {
-                Integer top = stack.pop();
-                if (!stack.isEmpty() && stack.peek() * top < 0) {
-                    if (stack.peek() < Math.abs(top)) {
-                        stack.pop();
-                        stack.push(top);
-                    } else if (stack.peek() == Math.abs(top)) {
-                        stack.pop();
-                        break;
-                    } else {
-                        break;
-                    }
-                } else if (stack.isEmpty() || stack.peek() * top > 0) {
-                    stack.push(top);
-                    break;
-                }
-            } while (!stack.isEmpty());
         }
     }
 
@@ -162,7 +154,9 @@ public class _735 {
     }
 
     public static class Solution5 {
-        /** A more concise one. */
+        /**
+         * A more concise one.
+         */
         public int[] asteroidCollision(int[] asteroids) {
             Deque<Integer> stack = new ArrayDeque<>();
             for (int i = 0; i < asteroids.length; i++) {
