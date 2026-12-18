@@ -12,18 +12,22 @@ public class _437 {
          * Time: O(n^2)
          * Space: O(n)
          */
-        public int pathSum(TreeNode root, int sum) {
+        public int pathSum(TreeNode root, int targetSum) {
             if (root == null) {
                 return 0;
             }
-            return pathSumFrom(root, sum) + pathSum(root.left, sum) + pathSum(root.right, sum);
+            return preorderDfs(root, 0L, targetSum) + pathSum(root.left, targetSum) + pathSum(root.right, targetSum);
         }
 
-        private int pathSumFrom(TreeNode root, long sum) {
+        private int preorderDfs(TreeNode root, long sumSoFar, int targetSum) {
             if (root == null) {
                 return 0;
             }
-            return (root.val == sum ? 1 : 0) + pathSumFrom(root.left, sum - root.val) + pathSumFrom(root.right, sum - root.val);
+            sumSoFar += root.val;
+            int count = sumSoFar == targetSum ? 1 : 0;
+            count += preorderDfs(root.left, sumSoFar, targetSum);
+            count += preorderDfs(root.right, sumSoFar, targetSum);
+            return count;
         }
     }
 
