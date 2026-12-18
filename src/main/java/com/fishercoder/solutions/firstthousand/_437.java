@@ -43,10 +43,10 @@ public class _437 {
             //base case: a prefix sum of 0 is always seen once: for paths starting at the root
             //This map stores (prefixSum -> frequency) seen along the current root-to-node path.
             prefixSumCountMap.put(0L, 1);
-            return dfs(root, 0L, targetSum, prefixSumCountMap);
+            return preorderDfs(root, 0L, targetSum, prefixSumCountMap);
         }
 
-        private int dfs(TreeNode root, long currentSum, int targetSum, Map<Long, Integer> prefixSumMap) {
+        private int preorderDfs(TreeNode root, long currentSum, int targetSum, Map<Long, Integer> prefixSumMap) {
             if (root == null) {
                 return 0;
             }
@@ -59,8 +59,8 @@ public class _437 {
             prefixSumMap.put(currentSum, prefixSumMap.getOrDefault(currentSum, 0) + 1);
 
             //recurse into left and right subtrees and accumulate total valid paths
-            validPaths += dfs(root.left, currentSum, targetSum, prefixSumMap);
-            validPaths += dfs(root.right, currentSum, targetSum, prefixSumMap);
+            validPaths += preorderDfs(root.left, currentSum, targetSum, prefixSumMap);
+            validPaths += preorderDfs(root.right, currentSum, targetSum, prefixSumMap);
 
             //backtrack, removing the current node's contribution before returning ensures sibling branches don't see invalid prefix sums.
             prefixSumMap.put(currentSum, prefixSumMap.get(currentSum) - 1);
