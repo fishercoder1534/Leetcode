@@ -24,7 +24,10 @@ public class _437 {
                 return 0;
             }
             sumSoFar += root.val;
-            int count = sumSoFar == targetSum ? 1 : 0;
+            int count = 0;
+            if (sumSoFar == targetSum) {
+                count++;
+            }
             count += preorderDfs(root.left, sumSoFar, targetSum);
             count += preorderDfs(root.right, sumSoFar, targetSum);
             return count;
