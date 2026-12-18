@@ -122,3 +122,50 @@ Whenever a tree problem requires information from the bottom leaves to dictate t
 
 1. [LeetCode 1443. Minimum Time to Collect All Apples in a Tree](https://leetcode.com/problems/minimum-time-to-collect-all-apples-in-a-tree/)
 2. [LeetCode 2477. Minimum Fuel Cost to Report to the Capital](https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/)
+
+------
+
+### Example 3: Path Sum III (Top-Down DFS + Prefix Sum & Backtracking)
+
+* **LeetCode 437: Path Sum III**: Given the `root` of a binary tree and an integer `targetSum`, return the number of paths where the sum of the values along the path equals `targetSum`. Paths do not need to start at the root or end at a leaf, but must go downwards.
+* **Key Insight (Tree + Prefix Sum)**: Treat each root-to-node path as a 1D prefix sum array (similar to `04_prefix_sum.md`). If an ancestor along the current path has a prefix sum equal to `currentSum - targetSum`, the subpath between that ancestor and the current node sums to `targetSum`.
+* **Crucial Implementation Details**:
+  * **Overflow Prevention**: Use `long` for `currentSum` and map keys (`Map<Long, Integer>`) because node values up to $10^9$ across $1000$ nodes can exceed 32-bit `int` limits.
+  * **Base Case**: Initialize the map with `(0L, 1)` to account for valid paths starting directly at the `root`.
+  * **Order of Operations**: Check `currentSum - targetSum` *before* inserting `currentSum` into the map so `targetSum == 0` doesn't falsely match the current node against itself.
+  * **Backtracking**: Decrement `currentSum` in the map after exploring both children so prefix sums from the left subtree do not bleed into unrelated sibling branches.
+
+#### Complete Implementation ($O(N)$ Time, $O(N)$ Space)
+
+```java
+class Solution {
+    public int pathSum(TreeNode root, int targetSum) {
+        Map<Long, Integer> prefixSumCountMap = new HashMap<>();
+        // Base case: a prefix sum of 0 is always seen once for paths starting at the root.
+        // Stores (prefixSum -> frequency) seen along the current root-to-node path.
+        prefixSumCountMap.put(0L, 1);
+        return dfs(root, 0L, targetSum, prefixSumCountMap);
+    }
+
+    private int dfs(TreeNode root, long currentSum, int targetSum, Map<Long, Integer> prefixSumMap) {
+        if (root == null) {
+            return 0;
+        }
+        currentSum += root.val;
+
+        // Check if there's a prefix path that we can subtract to reach targetSum
+        int validPaths = prefixSumMap.getOrDefault(currentSum - targetSum, 0);
+
+        // Add the current prefix sum to the map to make it available for child nodes
+        prefixSumMap.put(currentSum, prefixSumMap.getOrDefault(currentSum, 0) + 1);
+
+        // Recurse into left and right subtrees and accumulate total valid paths
+        validPaths += dfs(root.left, currentSum, targetSum, prefixSumMap);
+        validPaths += dfs(root.right, currentSum, targetSum, prefixSumMap);
+
+        // Backtrack: remove current prefix sum so it doesn't affect sibling subtrees
+        prefixSumMap.put(currentSum, prefixSumMap.get(currentSum) - 1);
+        return validPaths;
+    }
+}
+```
