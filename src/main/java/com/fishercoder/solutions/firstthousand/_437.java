@@ -39,10 +39,11 @@ public class _437 {
          * Step through test2 will help visualize this DFS by a lot!
          */
         public int pathSum(TreeNode root, int targetSum) {
-            Map<Long, Integer> prefixSumMap = new HashMap<>();
+            Map<Long, Integer> prefixSumCountMap = new HashMap<>();
             //base case: a prefix sum of 0 is always seen once: for paths starting at the root
-            prefixSumMap.put(0L, 1);
-            return dfs(root, 0L, targetSum, prefixSumMap);
+            //This map stores (prefixSum -> frequency) seen along the current root-to-node path.
+            prefixSumCountMap.put(0L, 1);
+            return dfs(root, 0L, targetSum, prefixSumCountMap);
         }
 
         private int dfs(TreeNode root, long currentSum, int targetSum, Map<Long, Integer> prefixSumMap) {
@@ -61,7 +62,7 @@ public class _437 {
             validPaths += dfs(root.left, currentSum, targetSum, prefixSumMap);
             validPaths += dfs(root.right, currentSum, targetSum, prefixSumMap);
 
-            //backtrack
+            //backtrack, removing the current node's contribution before returning ensures sibling branches don't see invalid prefix sums.
             prefixSumMap.put(currentSum, prefixSumMap.get(currentSum) - 1);
             return validPaths;
         }
