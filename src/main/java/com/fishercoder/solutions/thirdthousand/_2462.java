@@ -18,17 +18,12 @@ public class _2462 {
                     rightHeap.add(costs[right--]);
                 }
 
-                //this means we've run out of candidates to choose from, so we break
-                if (leftHeap.isEmpty() && rightHeap.isEmpty()) {
-                    break;
-                }
-
                 //get min values from each heap
-                int leftMin = !leftHeap.isEmpty() ? leftHeap.peek() : Integer.MAX_VALUE;
-                int rightMin = !rightHeap.isEmpty() ? rightHeap.peek() : Integer.MAX_VALUE;
+                int leftCost = !leftHeap.isEmpty() ? leftHeap.peek() : Integer.MAX_VALUE;
+                int rightCost = !rightHeap.isEmpty() ? rightHeap.peek() : Integer.MAX_VALUE;
 
                 //this less than or equal handles the tie breaking part
-                if (leftMin <= rightMin) {
+                if (leftCost <= rightCost) {
                     totalCost += leftHeap.poll();
                 } else {
                     totalCost += rightHeap.poll();
