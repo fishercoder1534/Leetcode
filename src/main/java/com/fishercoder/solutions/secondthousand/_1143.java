@@ -85,4 +85,40 @@ public class _1143 {
             return dp[m][n];
         }
     }
+
+    public static class Solution3 {
+        /**
+         * This is my organic version after internalizing the classic DP thought using m and n size instead of m + 1 and n + 1 size.
+         * Not saying this is better, but just one version from myself, it could be refactored to use m and n size to save the two extra for loops for the base initialization.
+         */
+        public int longestCommonSubsequence(String text1, String text2) {
+            int m = text1.length();
+            int n = text2.length();
+            int[][] dp = new int[m][n];
+            for (int i = 0; i < m; i++) {
+                if (text1.charAt(i) == text2.charAt(0)) {
+                    dp[i][0] = 1;
+                } else if (i > 0) {
+                    dp[i][0] = dp[i - 1][0];
+                }
+            }
+            for (int j = 0; j < n; j++) {
+                if (text1.charAt(0) == text2.charAt(j)) {
+                    dp[0][j] = 1;
+                } else if (j > 0) {
+                    dp[0][j] = dp[0][j - 1];
+                }
+            }
+            for (int i = 1; i < m; i++) {
+                for (int j = 1; j < n; j++) {
+                    if (text1.charAt(i) == text2.charAt(j)) {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+            }
+            return dp[m - 1][n - 1];
+        }
+    }
 }
