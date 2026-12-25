@@ -2,6 +2,27 @@ package com.fishercoder.solutions.secondthousand;
 
 public class _1137 {
     public static class Solution1 {
+        public int tribonacci(int n) {
+            if (n == 0 || n == 1) {
+                return n;
+            }
+            if (n == 2) {
+                return 1;
+            }
+            int prev1 = 0;
+            int prev2 = 1;
+            int prev3 = 1;
+            for (int i = 3; i <= n; i++) {
+                int sum = prev1 + prev2 + prev3;
+                prev1 = prev2;
+                prev2 = prev3;
+                prev3 = sum;
+            }
+            return prev3;
+        }
+    }
+
+    public static class Solution2 {
         /**
          * My completely original solution:
          * We only need an array of length of 4, because we only need to maintain the last three elements to get to the next tribonacci number.
