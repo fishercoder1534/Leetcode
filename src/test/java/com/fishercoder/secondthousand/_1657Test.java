@@ -45,4 +45,24 @@ public class _1657Test {
     public void test6() {
         assertTrue(solution2.closeStrings("cabbba", "abbccc"));
     }
+
+    @Test
+    public void test7() {
+        assertFalse(solution2.closeStrings("abbbzcf", "babzzcz"));
+    }
+
+    @Test
+    public void test8() {
+        assertFalse(solution2.closeStrings("cabbba", "aabbss"));
+    }
+
+    @Test
+    public void test9() {
+        assertFalse(solution2.closeStrings("a", "aa"));
+    }
+
+    @Test
+    public void test10() {
+        assertTrue(solution2.closeStrings("ba", "ab"));
+    }
 }

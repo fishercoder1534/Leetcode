@@ -39,7 +39,7 @@ public class _1657 {
                 count2[word2.charAt(i) - 'a']++;
             }
             for (int i = 0; i < 26; i++) {
-                if ((count1[i] == 0) != (count2[i] == 0)) {
+                if ((count1[i] == 0) != (count2[i] == 0)) { // this checks whether a character is missing from one string while present in the other.
                     return false;
                 }
             }
