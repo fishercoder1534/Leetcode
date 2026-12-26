@@ -4,7 +4,9 @@ import java.util.*;
 
 public class _2352 {
     public static class Solution1 {
-        /** Time: O(n^2) Space: O(n^2) */
+        /**
+         * Time: O(n^2) Space: O(n^2)
+         */
         public int equalPairs(int[][] grid) {
             Map<List<Integer>, Integer> rowMap = new HashMap<>();
             for (int i = 0; i < grid.length; i++) {
@@ -33,18 +35,20 @@ public class _2352 {
     }
 
     public static class Solution2 {
-        /** Time: O(n^3) Space: O(n^2) */
+        /**
+         * Time: O(n^3) Space: O(n^2)
+         */
         public int equalPairs(int[][] grid) {
-            int m = grid.length;
-            int[][] columns = new int[m][m];
-            for (int i = 0; i < m; i++) {
-                for (int j = 0; j < m; j++) {
+            int n = grid.length;
+            int[][] columns = new int[n][n];
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
                     columns[j][i] = grid[i][j];
                 }
             }
             int ans = 0;
-            for (int i = 0; i < m; i++) {
-                for (int j = 0; j < m; j++) {
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
                     if (Arrays.equals(columns[i], grid[j])) {
                         ans++;
                     }
