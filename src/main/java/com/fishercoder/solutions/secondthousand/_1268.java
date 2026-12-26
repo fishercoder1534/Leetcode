@@ -59,21 +59,16 @@ public class _1268 {
         private TrieNode buildTrie(String[] products) {
             TrieNode root = new TrieNode(' ');
             for (String product : products) {
-                insert(product, root);
+                TrieNode node = root;
+                for (char c : product.toCharArray()) {
+                    if (node.children[c - 'a'] == null) {
+                        node.children[c - 'a'] = new TrieNode(c);
+                    }
+                    node = node.children[c - 'a'];
+                }
+                node.isWord = true;
             }
             return root;
-        }
-
-        private void insert(String word, TrieNode root) {
-            TrieNode currentNode = root;
-            for (int i = 0; i < word.length(); i++) {
-                char c = word.charAt(i);
-                if (currentNode.children[c - 'a'] == null) {
-                    currentNode.children[c - 'a'] = new TrieNode(c);
-                }
-                currentNode = currentNode.children[c - 'a'];
-            }
-            currentNode.isWord = true;
         }
 
         class TrieNode {
