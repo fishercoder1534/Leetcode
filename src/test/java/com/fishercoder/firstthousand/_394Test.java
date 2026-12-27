@@ -19,7 +19,6 @@ public class _394Test {
     @Test
     public void test1() {
         assertEquals("aaabcbc", solution1.decodeString("3[a]2[bc]"));
-        assertEquals("aaabcbc", solution2.decodeString("3[a]2[bc]"));
     }
 
     @Test
@@ -37,5 +36,10 @@ public class _394Test {
         assertEquals(
                 "leetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcodeleetcode",
                 solution1.decodeString("100[leetcode]"));
+    }
+
+    @Test
+    public void test5() {
+        assertEquals("aaabcbc", solution2.decodeString("3[a]2[bc]"));
     }
 }
