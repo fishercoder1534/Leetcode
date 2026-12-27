@@ -2,6 +2,9 @@ package com.fishercoder.solutions.secondthousand;
 
 import com.fishercoder.common.classes.TreeNode;
 
+import java.util.LinkedList;
+import java.util.Queue;
+
 public class _1372 {
     public static class Solution1 {
         /**
@@ -54,6 +57,56 @@ public class _1372 {
                 dfs(root.right, false, 1); // reset it
             }
         }
+    }
 
+    public static class Solution3 {
+        /**
+         * My naive solution, BFS * DFS, this is O(N^2) and get TLE and not AC'd on LeetCode.
+         */
+        int longestZig = 0;
+
+        public int longestZigZag(TreeNode root) {
+            if (root == null) return 0;
+
+            Queue<TreeNode> queue = new LinkedList<>();
+            queue.add(root);
+
+            while (!queue.isEmpty()) {
+                int size = queue.size();
+                for (int i = 0; i < size; i++) {
+                    TreeNode node = queue.poll();
+                    dfs(node, 0);
+                    if (node.left != null) {
+                        queue.add(node.left);
+                    }
+                    if (node.right != null) {
+                        queue.add(node.right);
+                    }
+                }
+            }
+            return longestZig;
+        }
+
+        private int dfs(TreeNode node, int length) {
+            if (node == null) {
+                return 0;
+            }
+            longestZig = Math.max(longestZig, zigZagDfs(node.left, length, true));
+            longestZig = Math.max(longestZig, zigZagDfs(node.right, length, false));
+            return longestZig;
+        }
+
+        private int zigZagDfs(TreeNode root, int length, boolean goLeft) {
+            // Return the accumulated edge count once we fall off the path
+            if (root == null) {
+                return length;
+            }
+
+            if (goLeft) {
+                return zigZagDfs(root.right, length + 1, !goLeft);
+            } else {
+                return zigZagDfs(root.left, length + 1, !goLeft);
+            }
+        }
     }
 }
