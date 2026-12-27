@@ -18,15 +18,9 @@ public class _1372Test {
     @Test
     public void test1() {
         solution1 = new _1372.Solution1();
-        solution2 = new _1372.Solution2();
-        root =
-                TreeUtils.constructBinaryTree(
-                        Arrays.asList(
-                                1, null, 1, 1, 1, null, null, 1, 1, null, 1, null, null, null, 1,
-                                null, 1));
+        root = TreeUtils.constructBinaryTree(Arrays.asList(1, null, 1, 1, 1, null, null, 1, 1, null, 1, null, null, null, 1, null, 1));
         TreeUtils.printBinaryTree(root);
         assertEquals(3, solution1.longestZigZag(root));
-        assertEquals(3, solution2.longestZigZag(root));
     }
 
     @Test
@@ -45,5 +39,13 @@ public class _1372Test {
         root = TreeUtils.constructBinaryTree(Arrays.asList(1));
         TreeUtils.printBinaryTree(root);
         assertEquals(0, solution1.longestZigZag(root));
+    }
+
+    @Test
+    public void test4() {
+        solution2 = new _1372.Solution2();
+        root = TreeUtils.constructBinaryTree(Arrays.asList(1, null, 1, 1, 1, null, null, 1, 1, null, 1, null, null, null, 1, null, 1));
+        TreeUtils.printBinaryTree(root);
+        assertEquals(3, solution2.longestZigZag(root));
     }
 }
