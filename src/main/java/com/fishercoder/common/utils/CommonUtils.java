@@ -280,32 +280,25 @@ public class CommonUtils {
     }
 
     public static char[][] convertLeetCodeRegular2DCharArrayInputIntoJavaArray(String input) {
-        /*LeetCode 2-d char array usually comes in like this:
-         * ["#"," ","#"],[" "," ","#"],["#","c"," "] which is wrapped in double quotes instead of single quotes which makes it not usable in Java code.
-         * This method helps with the conversion.*/
-        String[] arrays = input.split("],\\[");
-        //        CommonUtils.printArray_generic_type(arrays);
+        // Remove outer brackets if present (handles both "[[...],[...]]" and "[...]")
+        String trimmed = input.trim();
+        if (trimmed.startsWith("[[") && trimmed.endsWith("]]")) {
+            trimmed = trimmed.substring(2, trimmed.length() - 2);
+        } else if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+
+        String[] arrays = trimmed.split("\\],\\[");
         int m = arrays.length;
-        int n = arrays[1].split(",").length;
+        int n = arrays[0].split(",").length;
         char[][] ans = new char[m][n];
+
         for (int i = 0; i < m; i++) {
-            if (i == 0) {
-                String str = arrays[i].substring(1);
-                String[] strs = str.split(",");
-                for (int j = 0; j < strs.length; j++) {
-                    ans[i][j] = strs[j].charAt(1);
-                }
-            } else if (i == m - 1) {
-                String str = arrays[i].substring(0, arrays[i].length() - 1);
-                String[] strs = str.split(",");
-                for (int j = 0; j < strs.length; j++) {
-                    ans[i][j] = strs[j].charAt(1);
-                }
-            } else {
-                String[] strs = arrays[i].split(",");
-                for (int j = 0; j < strs.length; j++) {
-                    ans[i][j] = strs[j].charAt(1);
-                }
+            String[] strs = arrays[i].split(",");
+            for (int j = 0; j < n; j++) {
+                // Trim whitespace and grab the character inside the double quotes
+                String cell = strs[j].trim();
+                ans[i][j] = cell.charAt(1);
             }
         }
         return ans;
