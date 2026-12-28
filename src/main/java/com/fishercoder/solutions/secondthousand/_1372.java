@@ -66,7 +66,9 @@ public class _1372 {
         int longestZig = 0;
 
         public int longestZigZag(TreeNode root) {
-            if (root == null) return 0;
+            if (root == null) {
+                return 0;
+            }
 
             Queue<TreeNode> queue = new LinkedList<>();
             queue.add(root);
