@@ -29,4 +29,10 @@ public class _1926Test {
     public void test3() {
         assertEquals(-1, solution1.nearestExit(CommonUtils.convertLeetCodeRegular2DCharArrayInputIntoJavaArray("[\".\",\"+\"]"), new int[]{0, 0}));
     }
+
+    @Test
+    public void test4() {
+        //this test case is essentially the same as test case 1, but its input are wrapped with double quotes which is the original copy from LeetCode, this shows that now this util method could handle original input as well.
+        assertEquals(1, solution1.nearestExit(CommonUtils.convertLeetCodeRegular2DCharArrayInputIntoJavaArray("[[\"+\",\"+\",\".\",\"+\"],[\".\",\".\",\".\",\"+\"],[\"+\",\"+\",\"+\",\".\"]]"), new int[]{1, 2}));
+    }
 }
