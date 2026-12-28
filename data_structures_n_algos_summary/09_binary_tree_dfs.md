@@ -169,3 +169,51 @@ class Solution {
     }
 }
 ```
+
+------
+
+### Example 4: Longest ZigZag Path in a Binary Tree (Top-Down DFS with Direction State)
+
+* **[LeetCode 1372. Longest ZigZag Path in a Binary Tree](https://leetcode.com)**: Given the `root` of a binary tree, return the longest ZigZag path contained in that tree. A ZigZag path alternates directions between left and right at each step, and its length is defined as the number of edges traversed (`nodes visited - 1`).
+* **Key Insight (Single-Pass State Carryover vs. $O(N^2)$ Restart)**: Instead of starting a fresh DFS from every node via BFS/nested recursion ($O(N^2)$), pass both the **incoming direction** (`isLeft`) and **accumulated edge count** (`steps`) downward in a single Pre-order DFS ($O(N)$).
+* **Crucial Implementation Details**:
+  * **Continuing vs. Resetting**: At any node, moving in the opposite direction continues the current path (`steps + 1`), while moving in the same direction twice starts a brand-new ZigZag path from the current node (`steps = 1`).
+  * **Global Maximum Tracking**: Update `longestZig = Math.max(longestZig, steps)` upon visiting each valid node before branching to its children.
+  * **Root Initialization**: Kick off two searches from the root—going left (`isLeft = true, steps = 1`) and going right (`isLeft = false, steps = 1`)—so both initial directions are explored.
+
+#### Complete Implementation ($O(N)$ Time, $O(H)$ Space)
+
+```java
+class Solution {
+    int longestZig = 0;
+
+    public int longestZigZag(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        // Start exploring both initial directions from the root with 1 edge traversed
+        dfs(root.left, true, 1);
+        dfs(root.right, false, 1);
+        return longestZig;
+    }
+
+    private void dfs(TreeNode root, boolean isLeft, int steps) {
+        if (root == null) {
+            return;
+        }
+
+        longestZig = Math.max(longestZig, steps);
+
+        if (isLeft) {
+            // Arrived via a left move: go right to continue, or go left to start fresh
+            dfs(root.right, false, steps + 1);
+            dfs(root.left, true, 1);
+        } else {
+            // Arrived via a right move: go left to continue, or go right to start fresh
+            dfs(root.left, true, steps + 1);
+            dfs(root.right, false, 1);
+        }
+    }
+}
+```
+
