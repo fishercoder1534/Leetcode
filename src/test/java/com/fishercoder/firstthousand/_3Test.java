@@ -13,6 +13,7 @@ public class _3Test {
     private _3.Solution4 solution4;
     private _3.Solution5 solution5;
     private _3.Solution6 solution6;
+    private _3.Solution7 solution7;
     private static int expected;
     private static String s;
 
@@ -24,6 +25,7 @@ public class _3Test {
         solution4 = new _3.Solution4();
         solution5 = new _3.Solution5();
         solution6 = new _3.Solution6();
+        solution7 = new _3.Solution7();
     }
 
     @Test
@@ -36,5 +38,6 @@ public class _3Test {
         assertEquals(expected, solution4.lengthOfLongestSubstring(s));
         assertEquals(expected, solution5.lengthOfLongestSubstring(s));
         assertEquals(expected, solution6.lengthOfLongestSubstring(s));
+        assertEquals(expected, solution7.lengthOfLongestSubstring(s));
     }
 }

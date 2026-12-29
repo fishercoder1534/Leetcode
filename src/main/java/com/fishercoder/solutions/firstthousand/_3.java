@@ -12,8 +12,7 @@ public class _3 {
             int result = 0;
             Map<Character, Integer> map = new HashMap();
             for (int i = 0, j = i; j < s.length(); ) {
-                if (!map.containsKey(s.charAt(j))
-                        || (map.containsKey(s.charAt(j)) && map.get(s.charAt(j)) == 0)) {
+                if (!map.containsKey(s.charAt(j)) || (map.containsKey(s.charAt(j)) && map.get(s.charAt(j)) == 0)) {
                     map.put(s.charAt(j), 1);
                     result = Math.max(j - i + 1, result);
                     j++;
@@ -159,6 +158,27 @@ public class _3 {
                 }
             }
             return true;
+        }
+    }
+
+    public static class Solution7 {
+        /**
+         * My completely original solution on 12/29/2026 following the standard sliding window template.
+         */
+        public int lengthOfLongestSubstring(String s) {
+            int left = 0;
+            int longest = 0;
+            Set<Character> set = new HashSet<>();
+            for (int right = 0; right < s.length(); right++) {
+                if (!set.add(s.charAt(right))) {
+                    while (left < right && set.contains(s.charAt(right))) {
+                        set.remove(s.charAt(left++));
+                    }
+                }
+                set.add(s.charAt(right));
+                longest = Math.max(longest, right - left + 1);
+            }
+            return longest;
         }
     }
 }
