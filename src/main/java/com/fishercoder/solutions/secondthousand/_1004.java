@@ -2,11 +2,11 @@ package com.fishercoder.solutions.secondthousand;
 
 public class _1004 {
     public static class Solution1 {
-        /*
+        /**
          * Two pointer technique, a.k.a sliding window.
          */
         public int longestOnes(int[] nums, int k) {
-            int result = 0;
+            int longest = 0;
             int left = 0;
             for (int right = 0; right < nums.length; right++) {
                 if (nums[right] == 0) {
@@ -19,9 +19,9 @@ public class _1004 {
                     }
                     left++;
                 }
-                result = Math.max(result, right - left + 1);
+                longest = Math.max(longest, right - left + 1);
             }
-            return result;
+            return longest;
         }
     }
 }
