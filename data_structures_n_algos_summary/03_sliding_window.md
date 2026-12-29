@@ -137,6 +137,60 @@ By tweaking steps 3 and 4 of the generalized blueprint, you can instantly solve 
 
 ---
 
-## Strategy 3: [Placeholder for Next Strategy]
+## Strategy 3: Variable-Size Window Contraction (Constraint-Bounded Framework)
 
-*(Add future patterns here)*
+This framework handles dynamic windows where elements are not hard barriers, but rather **budget- or frequency-constrained** (e.g., at most $K$ flips, at most $K$ distinct characters, or target sum thresholds). Instead of resetting the window to `0`, you continuously expand `right` and use an inner `while` loop to advance `left` until the window becomes valid again.
+
+### Core Mechanics
+
+* **Continuous Right Expansion (`right++`)**: Every element enters the window once, updating a running state variable (e.g., `zeros`, `windowSum`, or a frequency map).
+* **Conditional Left Contraction (`while (invalid)`)**: As soon as a constraint is breached, shrink the window from `left`—undoing the contribution of `nums[left]`—until the invariant is restored.
+* **Amortized $O(N)$ Time Complexity**: Even with a nested `while` loop inside the `for` loop, `left` only moves forward. Each element is added at most once and removed at most once ($2N$ operations total).
+* **Implicit Length Calculation**: Because the window `[left, right]` is guaranteed valid after the `while` loop finishes, its exact size is always `right - left + 1`—avoid separate counters for "valid items" that can fall out of sync.
+
+### Implementation Blueprint
+
+Whenever a problem asks for the **longest/shortest contiguous subarray** or **number of subarrays** subject to a budget or frequency constraint, use this standardized four-step template:
+
+```java
+public int variableSlidingWindow(int[] nums, int k) {
+    int maxLength = 0;
+    int left = 0;
+    int constraintState = 0; // e.g., zeros count, window sum, or distinct count
+
+    for (int right = 0; right < nums.length; right++) {
+        // 1. Expand: Add nums[right] to the window state
+        if (nums[right] == 0) {
+            constraintState++;
+        }
+
+        // 2. Contract: Shrink from left until the window constraint is valid again
+        while (constraintState > k) {
+            if (nums[left] == 0) {
+                constraintState--;
+            }
+            left++;
+        }
+
+        // 3. Update Result: Window [left, right] is guaranteed valid here
+        maxLength = Math.max(maxLength, right - left + 1);
+    }
+
+    return maxLength;
+}
+```
+
+### Common Abstract Variations
+
+By tweaking steps 2 and 3 of the blueprint above, you can cover the entire family of variable-size window problems:
+
+* **Variant A: Subarray Counting (At Most $K$)**
+    * *Adjustment*: Instead of `Math.max(maxLength, right - left + 1)`, accumulate **`totalSubarrays += (right - left + 1)`** (every subarray ending at `right` and starting anywhere from `left` to `right` is valid).
+* **Variant B: Shortest Subarray Meeting a Target (Minimum Length)**
+    * *Adjustment*: Invert the `while` condition so it shrinks **while the window IS valid** (`while (windowSum >= target)`), updating `minLength = Math.min(minLength, right - left + 1)` *inside* the `while` loop before advancing `left++`.
+
+1. [LeetCode 1004: Max Consecutive Ones III](https://leetcode.com)
+2. [LeetCode 3: Longest Substring Without Repeating Characters](https://leetcode.com)
+3. [LeetCode 209: Minimum Size Subarray Sum](https://leetcode.com) *(Variant B)*
+4. [LeetCode 2302: Count Subarrays With Score Less Than K](https://leetcode.com) *(Variant A)*
+
