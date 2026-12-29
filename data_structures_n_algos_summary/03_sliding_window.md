@@ -189,8 +189,8 @@ By tweaking steps 2 and 3 of the blueprint above, you can cover the entire famil
 * **Variant B: Shortest Subarray Meeting a Target (Minimum Length)**
     * *Adjustment*: Invert the `while` condition so it shrinks **while the window IS valid** (`while (windowSum >= target)`), updating `minLength = Math.min(minLength, right - left + 1)` *inside* the `while` loop before advancing `left++`.
 
-1. [LeetCode 1004: Max Consecutive Ones III](https://leetcode.com)
-2. [LeetCode 3: Longest Substring Without Repeating Characters](https://leetcode.com)
-3. [LeetCode 209: Minimum Size Subarray Sum](https://leetcode.com) *(Variant B)*
-4. [LeetCode 2302: Count Subarrays With Score Less Than K](https://leetcode.com) *(Variant A)*
+1. [LeetCode 1004: Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/description/)
+2. [LeetCode 3: Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/)
+3. [LeetCode 209: Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/description/) *(Variant B)*
+4. [LeetCode 2302: Count Subarrays With Score Less Than K](https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/) *(Variant A)*
 
