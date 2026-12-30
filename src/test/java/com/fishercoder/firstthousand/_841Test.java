@@ -1,16 +1,14 @@
 package com.fishercoder.firstthousand;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import com.fishercoder.common.utils.CommonUtils;
 import com.fishercoder.solutions.firstthousand._841;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class _841Test {
     private _841.Solution1 solution1;
@@ -29,11 +27,7 @@ public class _841Test {
 
     @Test
     public void test1() {
-        rooms = new ArrayList<>();
-        rooms.add(Arrays.asList(1));
-        rooms.add(Arrays.asList(2));
-        rooms.add(Arrays.asList(3));
-        rooms.add(Arrays.asList());
+        rooms = CommonUtils.convertLeetCodeIrregularLengths2DArrayInputIntoJavaList("[[1],[2],[3],[]]");
         assertTrue(solution1.canVisitAllRooms(rooms));
         assertTrue(solution2.canVisitAllRooms(rooms));
         assertTrue(solution3.canVisitAllRooms(rooms));
@@ -42,13 +36,9 @@ public class _841Test {
 
     @Test
     public void test2() {
-        rooms = new ArrayList<>();
-        rooms.add(Arrays.asList(1, 3));
-        rooms.add(Arrays.asList(3, 0, 1));
-        rooms.add(Arrays.asList(2));
-        rooms.add(Arrays.asList(0));
-        assertEquals(false, solution1.canVisitAllRooms(rooms));
-        assertEquals(false, solution2.canVisitAllRooms(rooms));
-        assertEquals(false, solution3.canVisitAllRooms(rooms));
+        rooms = CommonUtils.convertLeetCodeIrregularLengths2DArrayInputIntoJavaList("[[1,3],[3,0,1],[2],[0]]");
+        assertFalse(solution1.canVisitAllRooms(rooms));
+        assertFalse(solution2.canVisitAllRooms(rooms));
+        assertFalse(solution3.canVisitAllRooms(rooms));
     }
 }
