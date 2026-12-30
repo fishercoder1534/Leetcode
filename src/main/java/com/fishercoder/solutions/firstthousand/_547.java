@@ -99,4 +99,41 @@ public class _547 {
             return count;
         }
     }
+
+    public static class Solution3 {
+
+        public int findCircleNum(int[][] isConnected) {
+            int count = 0;
+            List<List<Integer>> graph = new ArrayList<>();
+            int n = isConnected.length;
+            for (int i = 0; i < n; i++) {
+                graph.add(new ArrayList<>());
+            }
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (isConnected[i][j] == 1) {
+                        graph.get(i).add(j);
+                    }
+                }
+            }
+
+            boolean[] visited = new boolean[n];
+            for (int i = 0; i < n; i++) {
+                if (!visited[i]) {
+                    count++;
+                    dfs(graph, visited, i);
+                }
+            }
+            return count;
+        }
+
+        private void dfs(List<List<Integer>> graph, boolean[] visited, int city) {
+            visited[city] = true;
+            for (Integer neighbor : graph.get(city)) {
+                if (!visited[neighbor]) {
+                    dfs(graph, visited, neighbor);
+                }
+            }
+        }
+    }
 }

@@ -2,6 +2,7 @@ package com.fishercoder.firstthousand;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.fishercoder.common.utils.CommonUtils;
 import com.fishercoder.solutions.firstthousand._547;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 public class _547Test {
     private _547.Solution1 solution1;
     private _547.Solution2 solution2;
+    private _547.Solution3 solution3;
     private static int expected;
     private static int actual;
     private static int[][] isConnected;
@@ -20,6 +22,7 @@ public class _547Test {
     public void setup() {
         solution1 = new _547.Solution1();
         solution2 = new _547.Solution2();
+        solution3 = new _547.Solution3();
     }
 
     @Test
@@ -74,5 +77,10 @@ public class _547Test {
         expected = 3;
         actual = solution1.findCircleNum(isConnected);
         assertEquals(expected, actual);
+    }
+
+    @Test
+    public void test5() {
+        assertEquals(2, solution3.findCircleNum(CommonUtils.convertLeetCodeIrregularLengths2DArrayInputIntoJavaArray("[[1,1,0],[1,1,0],[0,0,1]]")));
     }
 }
