@@ -147,4 +147,52 @@ public class _1466 {
             return count;
         }
     }
+
+    public static class Solution4 {
+        /**
+         * My completely original solution.
+         */
+        public int minReorder(int n, int[][] connections) {
+            Map<Integer, List<int[]>> graph = new HashMap<>();
+            Queue<Integer> queue = new LinkedList<>();
+            queue.add(0);
+            Set<Integer> visited = new HashSet<>();
+            visited.add(0);
+            // I build an adjacency list; since this is a tree with n >= 2, each city has between 1 and n - 1 neighbors
+            for (int[] connection : connections) {
+                int from = connection[0];
+                int to = connection[1];
+                if (to == 0) {
+                    queue.add(from);
+                    visited.add(from);
+                }
+                List<int[]> fromNeighbors = graph.getOrDefault(from, new ArrayList<>());
+                fromNeighbors.add(new int[]{to, 1});//1 means direction is key -> value
+                graph.put(from, fromNeighbors);
+
+                List<int[]> toNeighbors = graph.getOrDefault(to, new ArrayList<>());
+                toNeighbors.add(new int[]{from, -1});//-1 means direction is key <- value
+                graph.put(to, toNeighbors);
+            }
+            int reordered = 0;
+            while (!queue.isEmpty()) {
+                int size = queue.size();
+                for (int i = 0; i < size; i++) {
+                    Integer from = queue.poll();
+                    List<int[]> neighbors = graph.getOrDefault(from, new ArrayList<>());
+                    for (int[] neighbor : neighbors) {
+                        int to = neighbor[0];
+                        int direction = neighbor[1];
+                        if (visited.add(to)) {
+                            if (direction == 1) {
+                                reordered++;
+                            }
+                            queue.add(to);
+                        }
+                    }
+                }
+            }
+            return reordered;
+        }
+    }
 }
