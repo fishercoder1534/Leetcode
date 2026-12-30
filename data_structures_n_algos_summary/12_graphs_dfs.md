@@ -104,6 +104,51 @@ double dfs(String curr, String target, double accValue, Map<String, Map<String, 
 
 * **Note on `visited`:** Because we only need *any* valid path (and consistent ratio graphs have identical products across all paths between two nodes), we do **not** remove `curr` from `visited` upon backtracking—avoiding redundant re-exploration of dead-end subgraphs.
 
+### 3. Reachability / Connected Component Traversal (Integer Nodes)
+
+Used when determining whether a target is reachable from a start node, checking if all nodes can be visited (e.g., LeetCode 841), or counting connected components (e.g., LeetCode 547) on an adjacency list (`List<List<Integer>>`).
+
+#### Recursive DFS
+```java
+void dfs(int node, List<List<Integer>> adj, boolean[] visited) {
+    visited[node] = true;
+    for (int neighbor : adj.get(node)) {
+        if (!visited[neighbor]) {
+            dfs(neighbor, adj, visited);
+        }
+    }
+}
+```
+
+#### Iterative DFS (Explicit Stack)
+Useful when recursion depth might risk a `StackOverflowError` on large, deep graphs ($V \ge 10^4$).
+
+```java
+int dfsIterative(int start, List<List<Integer>> adj) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    boolean[] visited = new boolean[adj.size()];
+    
+    stack.push(start);
+    visited[start] = true;
+    int visitedCount = 1;
+
+    while (!stack.isEmpty()) {
+        int curr = stack.pop();
+        for (int neighbor : adj.get(curr)) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                visitedCount++;
+                stack.push(neighbor);
+            }
+        }
+    }
+    return visitedCount; // Compare with adj.size() for full reachability
+}
+```
+
+* **Complexity:** **$O(V + E)$** time and **$O(V)$** space for `visited` and the recursion/explicit stack.
+
+
 ---
 
 ### Related Graph & Grid DFS Problems
