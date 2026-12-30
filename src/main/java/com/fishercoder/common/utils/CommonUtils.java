@@ -340,6 +340,35 @@ public class CommonUtils {
         return output;
     }
 
+    public static List<List<Integer>> convertLeetCodeIrregularLengths2DArrayInputIntoJavaList(String input) {
+        List<List<Integer>> result = new ArrayList<>();
+        if (input == null) {
+            return result;
+        }
+
+        String cleaned = input.trim();
+        if (cleaned.equals("[]")) {
+            return result;
+        }
+
+        // Strip outer "[[" and "]]"
+        cleaned = cleaned.substring(2, cleaned.length() - 2);
+        String[] rows = cleaned.split("\\],\\s*\\[", -1);
+
+        for (String row : rows) {
+            List<Integer> currentRow = new ArrayList<>();
+            String trimmedRow = row.trim();
+            if (!trimmedRow.isEmpty()) {
+                for (String num : trimmedRow.split(",")) {
+                    currentRow.add(Integer.parseInt(num.trim()));
+                }
+            }
+            result.add(currentRow);
+        }
+
+        return result;
+    }
+
     public static int[][] convertLeetCodeIrregularLengths2DArrayInputIntoJavaArray(String input) {
         /*
          * LeetCode 2-d array input usually comes like this: each row could have different length
