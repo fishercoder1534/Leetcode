@@ -94,7 +94,9 @@ public class _841 {
 
     public static class Solution4 {
         /**
-         * My completely original solution.
+         * My completely original solution: BFS
+         * Time: O(V+E) V = vertices, E = edges
+         * Space: O(V)
          */
         public boolean canVisitAllRooms(List<List<Integer>> rooms) {
             Set<Integer> visited = new HashSet<>();
@@ -111,6 +113,33 @@ public class _841 {
                 }
             }
             return visited.size() == rooms.size();
+        }
+    }
+
+    public static class Solution5 {
+        /**
+         * Credit: Gemini via DFS
+         * Time: O(V+E)
+         * Space: O(V)
+         */
+        public boolean canVisitAllRooms(List<List<Integer>> rooms) {
+            boolean[] visited = new boolean[rooms.size()];
+            dfs(visited, rooms, 0);
+            for (boolean b : visited) {
+                if (!b) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private void dfs(boolean[] visited, List<List<Integer>> rooms, int availableKey) {
+            visited[availableKey] = true;
+            for (int key : rooms.get(availableKey)) {
+                if (!visited[key]) {
+                    dfs(visited, rooms, key);
+                }
+            }
         }
     }
 }
