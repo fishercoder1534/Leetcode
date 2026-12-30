@@ -74,8 +74,7 @@ public class _841 {
             }
             Set<Integer> newKeys = new HashSet<>();
             for (int key : keys) {
-                if (!visited.contains(key)) {
-                    visited.add(key);
+                if (visited.add(key)) {
                     if (!rooms.get(key).isEmpty()) {
                         newKeys.addAll(rooms.get(key));
                     }
