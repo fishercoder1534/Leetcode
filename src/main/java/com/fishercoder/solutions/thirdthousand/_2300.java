@@ -4,6 +4,9 @@ import java.util.Arrays;
 
 public class _2300 {
     public static class Solution1 {
+        /**
+         * I wrote this identical solution again independently on 12/31/2026.
+         */
         public int[] successfulPairs(int[] spells, int[] potions, long success) {
             int[] result = new int[spells.length];
             Arrays.sort(potions);
