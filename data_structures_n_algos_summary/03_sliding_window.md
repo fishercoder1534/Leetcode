@@ -14,6 +14,17 @@ The sliding window pattern is used to perform required operations on a specific 
 * **Window Contraction (`left++`)**: Shrinks the window boundaries from the left when specific constraints or validation conditions are violated.
 * **Hard Barriers**: Invalid or out-of-bounds elements that break structural properties, forcing the window size to reset completely.
 
+## Strategy Selection: Pointer Snap vs. Monotonic Queue vs. Step-by-Step Contraction
+
+| Dimension | Strategy 1: Pointer Snap (Hard Barriers) | Strategy 2: Monotonic Queue (Min/Max Variance) | Strategy 3: Step-by-Step Contraction (Budgeted) |
+| :--- | :--- | :--- | :--- |
+| **Violation Tolerance** | **Zero tolerance ($K = 0$):** A single invalid element breaks the entire subarray. | **Range-bounded ($K$ variance):** The spread between the window's max and min must stay within a limit ($\max - \min \le K$). | **Bounded tolerance ($K \ge 1$):** Up to $K$ violations, characters, or sum units are allowed inside `[left...right]`. |
+| **Pointer Movement** | `left` jumps directly past the invalid element (`left = right + 1` or `windowSize = 0`). | `left` advances incrementally (`while (max - min > limit) { left++; }`) until the range spread is valid again. | `left` advances incrementally (`while (invalid) { left++; }`) until the budget is restored. |
+| **State Tracking & Reset** | **Scalar reset:** Full reset of tracking counters (`windowSize = 0`). | **Dual monotonic deques:** Maintain `maxDeque` & `minDeque` of indices; evict out-of-bounds indices (`peekFirst() < left`) as `left` moves. | **Scalar / Map rollback:** Partially undo the contribution of `nums[left]` (decrement count/sum) as it exits the window. |
+| **Why Mixing Fails** | Jumping `left` when $K \ge 1$ discards valid elements between the first and second violations. | Using a simple scalar `max`/`min` instead of deques fails because you cannot recover the *second* highest/lowest value when the current extremum exits `left`. | Using a `while` loop when $K = 0$ works, but adds unnecessary state tracking over a simple reset. |
+| **Trigger Phrases** | *"Strictly increasing"*, *"no zeroes allowed"*, *"product strictly less than..."* (with 0s) | *"Absolute difference between any two elements $\le$ limit"*, *"max minus min $\le K$"*, *"continuous subarrays"* | *"At most $K$ flips/deletions"*, *"longest substring with at most $K$ distinct"*, *"subarray sum $\le$ target"* |
+
+
 ---
 
 ## Strategy 1: Dynamic Window / Window-Tracking
@@ -180,17 +191,23 @@ public int variableSlidingWindow(int[] nums, int k) {
 }
 ```
 
-### Common Abstract Variations
+## Common Abstract Variations
 
 By tweaking steps 2 and 3 of the blueprint above, you can cover the entire family of variable-size window problems:
 
 * **Variant A: Subarray Counting (At Most $K$)**
-    * *Adjustment*: Instead of `Math.max(maxLength, right - left + 1)`, accumulate **`totalSubarrays += (right - left + 1)`** (every subarray ending at `right` and starting anywhere from `left` to `right` is valid).
+    * *Adjustment:* Instead of `Math.max(maxLength, right - left + 1)`, accumulate `totalSubarrays += (right - left + 1)` (every subarray ending at `right` and starting anywhere from `left` to `right` is valid).
 * **Variant B: Shortest Subarray Meeting a Target (Minimum Length)**
-    * *Adjustment*: Invert the `while` condition so it shrinks **while the window IS valid** (`while (windowSum >= target)`), updating `minLength = Math.min(minLength, right - left + 1)` *inside* the `while` loop before advancing `left++`.
+    * *Adjustment:* Invert the `while` condition so it shrinks while the window IS valid (`while (windowSum >= target)`), updating `minLength = Math.min(minLength, right - left + 1)` inside the `while` loop before advancing `left++`.
+* **Variant C: Mandatory Element Deletion (Remove $K$ Elements)**
+    * *Adjustment:* Use the standard $K = 1$ contraction blueprint, but exclude the deleted element from the window size: `maxLength = Math.max(maxLength, right - left)` instead of `right - left + 1`. Because deletion is mandatory, `right - left` automatically handles both cases—removing the single `0` inside the window, or forcing the removal of one `1` when the window contains all `1`s.
 
 1. [LeetCode 1004: Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/description/)
 2. [LeetCode 3: Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/)
 3. [LeetCode 209: Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/description/) *(Variant B)*
 4. [LeetCode 2302: Count Subarrays With Score Less Than K](https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/) *(Variant A)*
+5. [LeetCode 1493: Longest Subarray of 1's After Deleting One Element](https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/) *(Variant C)*
+
+
+
 
