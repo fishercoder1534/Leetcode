@@ -36,7 +36,7 @@ public class _1493 {
     }
 
     public static class Solution2 {
-        /*
+        /**
          * Sliding window solution
          * Credit: https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/discuss/708112/JavaC%2B%2BPython-Sliding-Window-at-most-one-0
          * <p>
@@ -49,20 +49,20 @@ public class _1493 {
          * along this process, we use result to hold the max length of this sliding window
          */
         public int longestSubarray(int[] nums) {
-            int i = 0;
+            int left = 0;
             int k = 1;
             int result = 0;
-            for (int j = 0; j < nums.length; j++) {
-                if (nums[j] == 0) {
+            for (int right = 0; right < nums.length; right++) {
+                if (nums[right] == 0) {
                     k--;
                 }
                 while (k < 0) {
-                    if (nums[i] == 0) {
+                    if (nums[left] == 0) {
                         k++;
                     }
-                    i++;
+                    left++;
                 }
-                result = Math.max(result, j - i);
+                result = Math.max(result, right - left);
             }
             return result;
         }
