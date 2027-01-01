@@ -6,6 +6,10 @@ Repository guidelines for coding agents working in `fishercoder1534/Leetcode`.
 
 Java-first LeetCode solutions repository with additional solutions in SQL, JavaScript, C++, Python 3, and Shell, plus DSA pattern guides in `data_structures_n_algos_summary/` and problem index tables in `paginated_contents/`.
 
+## Guiding Principles
+
+- **Tests are mandatory for new solutions:** For any new solution added, corresponding unit tests **must** be added (e.g., `src/test/java/com/fishercoder/<bucket>/_<num>Test.java` covering the new solution). Otherwise, **fail the build** / do not consider the task complete or passing.
+
 ## Build, Test, and Lint
 
 - **Toolchain:** JDK 27 (configured in `build.gradle`) and Gradle Wrapper 9.8.1 (`./gradlew`).
