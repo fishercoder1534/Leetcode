@@ -18,7 +18,9 @@ Java-first LeetCode solutions repository with additional solutions in SQL, JavaS
 - **Targeted commands:**
   - Run a single problem test: `./gradlew test --tests "com.fishercoder.<bucket>._<num>Test"`
   - Run Checkstyle only: `./gradlew checkstyleMain checkstyleTest`
+  - Verify newly added solutions have tests: `./gradlew verifyNewSolutionsHaveTests` (override diff base with `-PsolutionTestBase=<ref>` or `SOLUTION_TEST_BASE`)
   - Run full verification: `./gradlew check`
+- **Automated enforcement:** `verifyNewSolutionsHaveTests` (`gradle/verify-new-solution-tests.gradle`) is wired into `check` (and therefore `./gradlew build` and CI). It fails if a newly added `_<num>.java` file lacks `_<num>Test.java` or if a newly added `SolutionN` class isn't referenced in its test file.
 - Note: `README.md` still mentions Travis CI and an older Gradle version; treat `.github/workflows/gradle.yml` and `build.gradle` as the source of truth.
 
 ## Repository Layout

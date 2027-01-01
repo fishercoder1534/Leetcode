@@ -24,4 +24,6 @@ jobs:
         java-version: '27'
         cache: 'gradle'
     - name: Build with Gradle
+      env:
+        GITHUB_BEFORE_SHA: ${{ github.event.before }}
       run: chmod +x gradlew && ./gradlew build

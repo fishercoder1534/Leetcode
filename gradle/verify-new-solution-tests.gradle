@@ -1,0 +1,219 @@
+import java.nio.charset.StandardCharsets
+import java.util.regex.Pattern
+
+def runGit = { List<String> args ->
+    def command = ['git'] + args
+    def process = new ProcessBuilder(command)
+            .directory(rootProject.projectDir)
+            .redirectErrorStream(false)
+            .start()
+    def stdout = process.inputStream.getText(StandardCharsets.UTF_8.name())
+    def stderr = process.errorStream.getText(StandardCharsets.UTF_8.name())
+    def exitCode = process.waitFor()
+    return [exitCode: exitCode, stdout: stdout, stderr: stderr]
+}
+
+def stripComments = { String source ->
+    def tokenPattern = Pattern.compile('"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/')
+    def matcher = tokenPattern.matcher(source)
+    def sb = new StringBuffer()
+    while (matcher.find()) {
+        def token = matcher.group()
+        if (token.startsWith('//') || token.startsWith('/*')) {
+            matcher.appendReplacement(sb, ' ')
+        } else {
+            matcher.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(token))
+        }
+    }
+    matcher.appendTail(sb)
+    return sb.toString()
+}
+
+def commitExists = { String ref ->
+    if (!ref) {
+        return false
+    }
+    return runGit(['cat-file', '-e', "${ref}^{commit}".toString()]).exitCode == 0
+}
+
+def resolveBaseRef = {
+    def explicit = (findProperty('solutionTestBase') ?: System.getenv('SOLUTION_TEST_BASE'))?.toString()?.trim()
+    if (explicit) {
+        if (!commitExists(explicit)) {
+            throw new GradleException("Invalid solutionTestBase ref '${explicit}': commit not found.")
+        }
+        return explicit
+    }
+
+    def ghBaseRef = System.getenv('GITHUB_BASE_REF')?.trim()
+    if (ghBaseRef) {
+        for (candidate in ["origin/${ghBaseRef}", ghBaseRef]) {
+            if (commitExists(candidate)) {
+                def mergeBase = runGit(['merge-base', candidate, 'HEAD'])
+                return mergeBase.exitCode == 0 ? mergeBase.stdout.trim() : candidate
+            }
+        }
+        throw new GradleException("Unable to resolve GITHUB_BASE_REF '${ghBaseRef}'. Ensure git history is fetched (fetch-depth: 0).")
+    }
+
+    def ghBefore = System.getenv('GITHUB_BEFORE_SHA')?.trim()
+    if (ghBefore && !(ghBefore ==~ /^0+$/)) {
+        if (commitExists(ghBefore)) {
+            return ghBefore
+        }
+        if (commitExists('HEAD~1')) {
+            return 'HEAD~1'
+        }
+    }
+
+    def currentBranchRes = runGit(['rev-parse', '--abbrev-ref', 'HEAD'])
+    def currentBranch = currentBranchRes.exitCode == 0 ? currentBranchRes.stdout.trim() : ''
+    if (currentBranch && currentBranch != 'master' && currentBranch != 'main' && currentBranch != 'HEAD') {
+        for (candidate in ['origin/master', 'master', 'origin/main', 'main']) {
+            if (commitExists(candidate)) {
+                def mergeBase = runGit(['merge-base', candidate, 'HEAD'])
+                if (mergeBase.exitCode == 0 && mergeBase.stdout.trim()) {
+                    return mergeBase.stdout.trim()
+                }
+            }
+        }
+    }
+
+    return commitExists('HEAD') ? 'HEAD' : null
+}
+
+def solutionPathPattern = Pattern.compile('^src/main/java/com/fishercoder/solutions/([^/]+)/(_\\d+)\\.java$')
+def solutionClassPattern = Pattern.compile('^\\s*(?:public\\s+|private\\s+|protected\\s+)?(?:static\\s+|final\\s+)*class\\s+(Solution\\d*)\\b')
+
+tasks.register('verifyNewSolutionsHaveTests') {
+    group = 'verification'
+    description = 'Fails the build if any newly added Java solution file or SolutionN class lacks corresponding unit tests.'
+
+    doLast {
+        def inGitRepo = runGit(['rev-parse', '--is-inside-work-tree'])
+        if (inGitRepo.exitCode != 0) {
+            logger.warn('verifyNewSolutionsHaveTests: Not inside a git repository; skipping check.')
+            return
+        }
+
+        def baseRef = resolveBaseRef()
+        def fileStatuses = new LinkedHashMap<String, String>()
+
+        if (baseRef != null) {
+            def diffRes = runGit([
+                    'diff', '--name-status', '--no-renames', '--diff-filter=AM',
+                    baseRef, '--', 'src/main/java/com/fishercoder/solutions'
+            ])
+            if (diffRes.exitCode != 0) {
+                throw new GradleException("git diff failed against '${baseRef}': ${diffRes.stderr.trim()}")
+            }
+            diffRes.stdout.readLines().each { line ->
+                if (!line.trim()) {
+                    return
+                }
+                def parts = line.split('\\t', 2)
+                if (parts.length == 2) {
+                    fileStatuses[parts[1].trim()] = parts[0].trim()
+                }
+            }
+        }
+
+        def untrackedRes = runGit([
+                'ls-files', '--others', '--exclude-standard',
+                '--', 'src/main/java/com/fishercoder/solutions'
+        ])
+        if (untrackedRes.exitCode == 0) {
+            untrackedRes.stdout.readLines().each { path ->
+                def trimmed = path.trim()
+                if (trimmed) {
+                    fileStatuses[trimmed] = 'A'
+                }
+            }
+        }
+
+        def failures = []
+        int checkedCount = 0
+
+        fileStatuses.each { String relPath, String status ->
+            def pathMatcher = solutionPathPattern.matcher(relPath)
+            if (!pathMatcher.matches()) {
+                return
+            }
+
+            def bucket = pathMatcher.group(1)
+            def className = pathMatcher.group(2)
+            def solutionFile = rootProject.file(relPath)
+            if (!solutionFile.exists()) {
+                return
+            }
+
+            def requiredClasses = new LinkedHashSet<String>()
+            if (status == 'A') {
+                solutionFile.getText(StandardCharsets.UTF_8.name()).readLines().each { line ->
+                    def m = solutionClassPattern.matcher(line)
+                    if (m.find()) {
+                        requiredClasses.add(m.group(1))
+                    }
+                }
+            } else if (status == 'M' && baseRef != null) {
+                def fileDiffRes = runGit(['diff', '-U0', baseRef, '--', relPath])
+                if (fileDiffRes.exitCode != 0) {
+                    throw new GradleException("git diff failed for '${relPath}': ${fileDiffRes.stderr.trim()}")
+                }
+                def addedClasses = new LinkedHashSet<String>()
+                def removedClasses = new LinkedHashSet<String>()
+                fileDiffRes.stdout.readLines().each { line ->
+                    if (line.startsWith('+') && !line.startsWith('+++')) {
+                        def m = solutionClassPattern.matcher(line.substring(1))
+                        if (m.find()) {
+                            addedClasses.add(m.group(1))
+                        }
+                    } else if (line.startsWith('-') && !line.startsWith('---')) {
+                        def m = solutionClassPattern.matcher(line.substring(1))
+                        if (m.find()) {
+                            removedClasses.add(m.group(1))
+                        }
+                    }
+                }
+                addedClasses.removeAll(removedClasses)
+                requiredClasses.addAll(addedClasses)
+                if (requiredClasses.isEmpty()) {
+                    return
+                }
+            }
+
+            checkedCount++
+            def testRelPath = "src/test/java/com/fishercoder/${bucket}/${className}Test.java"
+            def testFile = rootProject.file(testRelPath)
+            if (!testFile.exists()) {
+                def classesNote = requiredClasses.isEmpty() ? '' : " covering ${requiredClasses.join(', ')}"
+                failures.add("Missing test file '${testRelPath}' for ${status == 'A' ? 'new' : 'updated'} solution '${relPath}'${classesNote}.")
+                return
+            }
+
+            def testCode = stripComments(testFile.getText(StandardCharsets.UTF_8.name()))
+            requiredClasses.each { String solClass ->
+                if (!Pattern.compile("\\b${Pattern.quote(solClass)}\\b").matcher(testCode).find()) {
+                    failures.add("Test file '${testRelPath}' does not reference newly added class '${solClass}' from '${relPath}'.")
+                }
+            }
+        }
+
+        if (!failures.isEmpty()) {
+            def message = new StringBuilder()
+            message.append("New solutions must have corresponding unit tests:\n")
+            failures.each { f -> message.append("  - ").append(f).append('\n') }
+            throw new GradleException(message.toString().trim())
+        }
+
+        if (checkedCount > 0) {
+            logger.lifecycle("verifyNewSolutionsHaveTests: verified tests for ${checkedCount} new/updated solution file(s) (base: ${baseRef ?: 'none'}).")
+        } else {
+            logger.lifecycle("verifyNewSolutionsHaveTests: no newly added solutions detected (base: ${baseRef ?: 'none'}).")
+        }
+    }
+}
+
+tasks.named('check').configure {
+    dependsOn 'verifyNewSolutionsHaveTests'
+}

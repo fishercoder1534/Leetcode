@@ -57,3 +57,5 @@ checkstyle {
     toolVersion = '6.17'
     config = rootProject.resources.text.fromFile('fishercoder_checkstyle.xml')
 }
+
+apply from: 'gradle/verify-new-solution-tests.gradle'
